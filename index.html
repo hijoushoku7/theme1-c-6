@@ -1,13 +1,101 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>罰金ほうれん草</title>
-	<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ほうれんそう 報告画面</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-	<h1>罰金ほうれん草</h1>
-	<script src="app.js"></script>
+<div class="page">
+
+  <header class="header">
+    <div class="brand">
+      <h1>ほうれんそう</h1>
+      <p>シフトが終わったら、ひとこと報告</p>
+    </div>
+    <button id="settings-btn" class="icon-btn" aria-label="設定（ナンバー登録・カスタマイズ）">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+    </button>
+  </header>
+
+  <!-- 設定パネル -->
+  <div id="settings" class="settings" hidden>
+    <h3>ナンバー登録</h3>
+    <div id="member-list" class="member-list"></div>
+    <p class="muted small">カスタマイズ（カテゴリの変更など）もここに置きます</p>
+  </div>
+
+  <div class="main">
+
+    <!-- 左：確認事項 -->
+    <section class="card">
+      <div class="row-between">
+        <button id="unreported-btn" class="unreported-btn">
+          未報告を確認
+          <span id="unreported-count" class="badge"></span>
+        </button>
+        <h2>確認事項</h2>
+      </div>
+
+      <div id="unreported" class="unreported" hidden>
+        <p class="unreported-title">まだ報告していない人</p>
+        <div id="unreported-list" class="chips"></div>
+        <p id="all-reported" class="all-reported" hidden>全員報告済みです</p>
+      </div>
+
+      <div id="reports" class="reports"></div>
+    </section>
+
+    <!-- 右：報告 -->
+    <section class="card card-report">
+      <h2 class="center">報告</h2>
+
+      <!-- ① ナンバー入力 -->
+      <div id="step-input" class="step-center">
+        <label for="staff-no" class="big-label">社員ナンバーを入力</label>
+        <input id="staff-no" class="staff-no" inputmode="numeric" autocomplete="off" placeholder="0000">
+        <p class="muted">4けたの番号（例: 1002）</p>
+        <p id="num-error" class="error" hidden>その番号は登録されていません</p>
+      </div>
+
+      <!-- ② 報告事項を選ぶ -->
+      <div id="step-choose" class="step-choose" hidden>
+        <div class="row-between">
+          <p class="greeting"><span id="found-name"></span>さん、おつかれさまです</p>
+          <button id="clear-num" class="small-btn">番号を変える</button>
+        </div>
+        <label for="memo" class="muted">ひとことメモ（なくてもOK）</label>
+        <input id="memo" class="memo" autocomplete="off" placeholder="例: 明日の朝に入荷予定" maxlength="40">
+
+        <div id="cat-step" class="cat-step">
+          <p class="muted">押すと報告完了です（在庫・コース変更は、中身を書いてから報告）</p>
+          <div id="cats" class="cats"></div>
+        </div>
+
+        <div id="detail-step" class="detail-panel" hidden>
+          <label id="detail-question" for="detail-input" class="detail-question"></label>
+          <input id="detail-input" class="detail-input" autocomplete="off" maxlength="40">
+          <div class="detail-actions">
+            <button id="detail-cancel" class="back-btn">戻る</button>
+            <button id="detail-submit" class="submit-btn"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 報告完了 -->
+      <div id="step-done" class="step-center" hidden>
+        <div class="done-mark">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+        </div>
+        <p class="done-title">報告完了</p>
+        <p id="done-text" class="done-text"></p>
+        <p class="muted">3秒後に最初の画面に戻ります</p>
+        <button id="back-btn" class="back-start">すぐに戻る</button>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="app.js"></script>
 </body>
 </html>
