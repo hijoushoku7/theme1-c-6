@@ -1,9 +1,17 @@
-const members = [
+const defaultMembers = [
   { no: '1001', name: '西' },
   { no: '1002', name: '田中' },
   { no: '1003', name: '佐藤' },
   { no: '1004', name: '山本' }
 ];
+function loadMembers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('horenso-members'));
+    if (Array.isArray(saved) && saved.every((m) => m && /^\d{4}$/.test(m.no) && typeof m.name === 'string')) return saved;
+  } catch {}
+  return defaultMembers.map((m) => ({ ...m }));
+}
+const members = loadMembers();
 const categories = ['特になし', '在庫', 'コース変更', 'その他'];
 const tagColors = {
   '特になし': ['#E8ECE5', '#3D463C'],
@@ -35,6 +43,14 @@ const el = (tag, cls, text) => {
 
 function found() {
   return members.find((m) => m.no === state.num);
+}
+
+function renderMembers() {
+  $('member-list').replaceChildren(...members.map((m) => {
+    const row = el('div', 'member');
+    row.append(el('span', 'member-no', m.no), el('span', 'member-name', m.name));
+    return row;
+  }));
 }
 
 function report(category, detail) {
@@ -131,11 +147,7 @@ function render() {
 }
 
 // 初期化
-$('member-list').append(...members.map((m) => {
-  const row = el('div', 'member');
-  row.append(el('span', 'member-no', m.no), el('span', 'member-name', m.name));
-  return row;
-}));
+renderMembers();
 
 $('cats').append(...categories.map((c, i) => {
   const b = el('button', i === 0 ? 'cat primary' : 'cat', c);
@@ -167,6 +179,36 @@ $('detail-cancel').addEventListener('click', () => {
 $('detail-submit').addEventListener('click', () => {
   const v = $('detail-input').value;
   if (v.trim() && state.detailCat) report(state.detailCat, v);
+});
+$('member-number').addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+});
+$('member-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const no = $('member-number').value;
+  const name = $('member-name-input').value.trim();
+  const error = $('member-error');
+  if (!/^\d{4}$/.test(no) || !name) {
+    error.textContent = '社員番号は4桁、名前は必須です';
+    error.hidden = false;
+    return;
+  }
+  if (members.some((m) => m.no === no)) {
+    error.textContent = 'その社員番号はすでに登録されています';
+    error.hidden = false;
+    return;
+  }
+  members.push({ no, name });
+  let saved = true;
+  try {
+    localStorage.setItem('horenso-members', JSON.stringify(members));
+  } catch {
+    saved = false;
+  }
+  renderMembers();
+  e.target.reset();
+  error.textContent = saved ? '' : '登録しましたが、ブラウザーに保存できませんでした';
+  error.hidden = saved;
 });
 $('back-btn').addEventListener('click', () => { clearTimeout(timer); state.done = false; render(); });
 $('settings-btn').addEventListener('click', () => { $('settings').hidden = !$('settings').hidden; });
