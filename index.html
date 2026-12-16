@@ -14,24 +14,10 @@
       <h1>ほうれんそう</h1>
       <p>シフトが終わったら、ひとこと報告</p>
     </div>
-    <button id="settings-btn" class="icon-btn" aria-label="設定（ナンバー登録・カスタマイズ）">
+    <button id="settings-btn" class="icon-btn" aria-label="設定（社員登録・報告の項目）" aria-expanded="false" aria-controls="settings">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
     </button>
   </header>
-
-  <!-- 設定パネル -->
-  <div id="settings" class="settings" hidden>
-    <h3>社員登録</h3>
-    <form id="member-form" class="member-form">
-      <label for="member-number">社員番号</label>
-      <input id="member-number" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例: 1005" required>
-      <label for="member-name-input">名前</label>
-      <input id="member-name-input" autocomplete="off" maxlength="30" placeholder="名前を入力" required>
-      <button class="add-member-btn" type="submit">追加</button>
-      <p id="member-error" class="error" role="alert" hidden></p>
-    </form>
-    <div id="member-list" class="member-list"></div>
-  </div>
 
   <div class="main">
 
@@ -76,7 +62,7 @@
         <input id="memo" class="memo" autocomplete="off" placeholder="例: 明日の朝に入荷予定" maxlength="40">
 
         <div id="cat-step" class="cat-step">
-          <p class="muted">押すと報告完了です（在庫・コース変更は、中身を書いてから報告）</p>
+          <p id="cat-hint" class="muted"></p>
           <div id="cats" class="cats"></div>
         </div>
 
@@ -103,6 +89,70 @@
     </section>
   </div>
 </div>
+
+<!-- 設定パネル（右から出る。外側・✕・Esc で閉じる） -->
+<div id="settings-backdrop" class="backdrop" hidden></div>
+<aside id="settings" class="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+  <div class="settings-head">
+    <h2 id="settings-title">設定</h2>
+    <button id="settings-close" class="close-btn" type="button" aria-label="設定を閉じる">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="設定の種類">
+    <button id="tab-members" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-members">社員</button>
+    <button id="tab-cats" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-cats" tabindex="-1">報告の項目</button>
+  </div>
+
+  <!-- 社員 -->
+  <section id="panel-members" class="tab-panel" role="tabpanel" aria-labelledby="tab-members">
+    <form id="member-form" class="member-form">
+      <h3>社員を登録</h3>
+      <label for="member-number">社員番号</label>
+      <input id="member-number" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例: 1005" required>
+      <label for="member-name-input">名前</label>
+      <input id="member-name-input" autocomplete="off" maxlength="30" placeholder="名前を入力" required>
+      <button class="add-member-btn" type="submit">追加</button>
+    </form>
+    <p id="member-ok" class="ok" role="status" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      <span class="msg-text"></span>
+    </p>
+    <p id="member-error" class="error" role="alert" hidden></p>
+    <div class="list-head">
+      <h3>登録済み</h3>
+      <span id="member-count" class="count"></span>
+    </div>
+    <div id="member-list" class="member-list"></div>
+  </section>
+
+  <!-- 報告の項目 -->
+  <section id="panel-cats" class="tab-panel" role="tabpanel" aria-labelledby="tab-cats" hidden>
+    <div class="list-head">
+      <h3>報告の項目</h3>
+      <span id="cat-count" class="count"></span>
+    </div>
+    <p class="muted small">上から順に並びます。いちばん上は緑の目立つボタンになります。丸を押すと色が変わります。</p>
+    <div id="cat-list" class="cat-list"></div>
+    <p id="cat-ok" class="ok" role="status" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      <span class="msg-text"></span>
+      <button id="cat-undo" class="undo-btn" type="button" hidden>元に戻す</button>
+    </p>
+    <p id="cat-error" class="error" role="alert" hidden></p>
+
+    <form id="cat-form" class="cat-form">
+      <h3><label for="cat-name-input">項目を追加</label></h3>
+      <div class="cat-add-row">
+        <input id="cat-name-input" autocomplete="off" maxlength="10" placeholder="例: 遅刻・早退">
+        <button id="cat-add-btn" class="add-member-btn" type="submit">追加</button>
+      </div>
+      <label class="cat-opt"><input id="cat-detail-input" type="checkbox" checked><span>内容を書いてから報告</span></label>
+    </form>
+    <button id="cat-reset" class="text-btn" type="button">最初の項目に戻す</button>
+  </section>
+</aside>
 
 <!-- スマッシュヒット演出の描画レイヤー -->
 <div id="fx" class="fx" aria-hidden="true"></div>
