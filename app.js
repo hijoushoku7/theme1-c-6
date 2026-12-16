@@ -158,10 +158,6 @@ function renderCats() {
     });
     return b;
   }));
-  const quick = categories.filter((c) => !c.detail).length;
-  const detailNames = categories.filter((c) => c.detail).map((c) => c.name);
-  $('cat-hint').textContent = quick === 0 ? '項目を選んで、中身を書いてから報告します'
-    : '押すと報告完了です' + (detailNames.length ? '（' + detailNames.join('、') + 'は、中身を書いてから報告）' : '');
 }
 
 function renderDetail() {
@@ -169,7 +165,6 @@ function renderDetail() {
   if (!c) return;
   const dc = palettes[c.color];
   const t = catText(c);
-  const filled = $('detail-input').value.trim() !== '';
   const panel = $('detail-step');
   panel.style.background = dc.bg;
   panel.style.borderColor = dc.border;
@@ -181,8 +176,8 @@ function renderDetail() {
   input.style.outlineColor = dc.accent;
   const btn = $('detail-submit');
   btn.textContent = t.button;
-  btn.style.background = filled ? dc.accent : dc.off;
-  btn.style.color = filled ? '#FFFFFF' : dc.offFg;
+  btn.style.background = dc.accent; // 何も書かなくても報告できる
+  btn.style.color = '#FFFFFF';
 }
 
 function render() {
@@ -333,18 +328,7 @@ function renderCatEditor() {
       catMsg('「' + c.name + '」を削除しました', true);
     });
 
-    const opt = el('label', 'cat-opt');
-    const check = el('input', 'detail-check');
-    check.type = 'checkbox';
-    check.checked = c.detail;
-    check.addEventListener('change', () => {
-      c.detail = check.checked;
-      changeCats(sel('detail-check'));
-    });
-    opt.append(check, el('span', null, '内容を書いてから報告'));
-    if (i === 0) opt.append(el('span', 'primary-note', '目立つ'));
-
-    row.append(dot, name, up, down, del, opt);
+    row.append(dot, name, up, down, del);
     return row;
   }));
   $('cat-add-btn').disabled = categories.length >= MAX_CATEGORIES;
@@ -359,7 +343,7 @@ $('cat-form').addEventListener('submit', (e) => {
   const used = categories.map((c) => c.color);
   const color = paletteKeys.find((k) => !used.includes(k)) || paletteKeys[categories.length % paletteKeys.length];
   const id = 'c' + Date.now().toString(36);
-  categories.push({ id, name, detail: $('cat-detail-input').checked, color });
+  categories.push({ id, name, detail: true, color }); // 押すと入力欄が出る（空でも報告できる）
   changeCats();
   $('cat-name-input').value = '';
   $('cat-list').lastElementChild.classList.add('new');
@@ -459,7 +443,7 @@ $('detail-cancel').addEventListener('click', () => {
 $('detail-submit').addEventListener('click', () => {
   const v = $('detail-input').value;
   const c = currentCat();
-  if (v.trim() && c) report(c, v);
+  if (c) report(c, v);
 });
 $('back-btn').addEventListener('click', () => { clearTimeout(timer); state.done = false; render(); });
 $('unreported-btn').addEventListener('click', () => { state.showUnreported = !state.showUnreported; renderUnreported(); });

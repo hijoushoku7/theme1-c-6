@@ -35,7 +35,6 @@ input::placeholder { color: #C3CABE; }
 .header { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: baseline; gap: 16px; }
 .brand h1 { font-size: 36px; font-weight: 700; letter-spacing: 0.04em; color: #1F4A27; }
-.brand p { font-size: 16px; color: #586257; }
 .icon-btn {
   width: 56px; height: 56px; border-radius: 16px;
   border: 1px solid #D5DBD0; background: #FFFFFF; color: #1F4A27;
@@ -108,7 +107,7 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 .cat-row {
   display: grid; align-items: center; gap: 8px;
   grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "dot name up down del" ". opt opt opt opt";
+  grid-template-areas: "dot name up down del";
   padding: 10px; border: 1px solid #DDE2D8; border-radius: 12px; background: #FBFCFA;
 }
 .color-dot {
@@ -124,10 +123,6 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 .mini-btn.down { grid-area: down; }
 .mini-btn.del { grid-area: del; color: #B3261E; font-size: 14px; }
 .mini-btn:disabled { opacity: 0.35; cursor: default; }
-.cat-opt { grid-area: opt; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3D463C; cursor: pointer; }
-.cat-opt input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #2F6B3A; }
-.cat-opt span { white-space: nowrap; }
-.primary-note { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #2F6B3A; color: #FFFFFF; font-size: 12px; font-weight: 700; }
 .cat-form { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #E3E7DF; }
 .cat-add-row { display: flex; gap: 8px; }
 .text-btn {
@@ -371,7 +366,6 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
   .header { height: auto; min-height: 52px; gap: 12px; }
   .brand { flex-direction: column; align-items: flex-start; gap: 2px; }
   .brand h1 { font-size: 26px; }
-  .brand p { font-size: 13px; }
   .icon-btn { width: 48px; height: 48px; border-radius: 14px; flex: none; }
 
   /* 設定パネルは画面幅いっぱいに */
