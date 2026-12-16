@@ -21,9 +21,16 @@
 
   <!-- 設定パネル -->
   <div id="settings" class="settings" hidden>
-    <h3>ナンバー登録</h3>
+    <h3>社員登録</h3>
+    <form id="member-form" class="member-form">
+      <label for="member-number">社員番号</label>
+      <input id="member-number" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例: 1005" required>
+      <label for="member-name-input">名前</label>
+      <input id="member-name-input" autocomplete="off" maxlength="30" placeholder="名前を入力" required>
+      <button class="add-member-btn" type="submit">追加</button>
+      <p id="member-error" class="error" role="alert" hidden></p>
+    </form>
     <div id="member-list" class="member-list"></div>
-    <p class="muted small">カスタマイズ（カテゴリの変更など）もここに置きます</p>
   </div>
 
   <div class="main">
