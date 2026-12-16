@@ -244,6 +244,7 @@ $('member-form').addEventListener('submit', (e) => {
 
 // --- 報告の項目 ---
 let catUndo = null; // 削除・初期化の直前の状態（元に戻す用）
+let openPaletteId = ''; // 色のパレットを開いている項目の id
 
 function changeCats(focusSelector) {
   const saved = save('horenso-categories', categories);
@@ -267,14 +268,33 @@ function renderCatEditor() {
     row.dataset.id = c.id;
     const sel = (cls) => '[data-id="' + c.id + '"] .' + cls;
 
+    // つまみ：ドラッグで並べ替え（キーボードは ↑↓）
+    const grip = el('button', 'grip');
+    grip.type = 'button';
+    grip.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+    grip.title = 'ドラッグで並べ替え';
+    grip.setAttribute('aria-label', '「' + c.name + '」の並べ替え（' + (i + 1) + '番目。↑↓キーでも動かせます）');
+    grip.addEventListener('pointerdown', (e) => startDrag(e, row, i));
+    grip.addEventListener('keydown', (e) => {
+      const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
+      if (to < 0 || to >= categories.length) return;
+      e.preventDefault();
+      moveCat(i, to);
+      changeCats(sel('grip'));
+    });
+
+    // 丸を押すとパレットが開く
+    const open = openPaletteId === c.id;
     const dot = el('button', 'color-dot');
     dot.type = 'button';
     dot.style.background = p.accent;
-    dot.title = '押すと色が変わります';
-    dot.setAttribute('aria-label', '「' + c.name + '」の色：' + p.label + '（押すと変わる）');
+    dot.title = '色を選ぶ';
+    dot.setAttribute('aria-label', '「' + c.name + '」の色：' + p.label);
+    dot.setAttribute('aria-expanded', open);
     dot.addEventListener('click', () => {
-      c.color = paletteKeys[(paletteKeys.indexOf(c.color) + 1) % paletteKeys.length];
-      changeCats(sel('color-dot'));
+      openPaletteId = open ? '' : c.id;
+      renderCatEditor();
+      $('cat-list').querySelector(open ? sel('color-dot') : sel('swatch[aria-checked="true"]'))?.focus();
     });
 
     const name = el('input', 'cat-name');
@@ -297,25 +317,6 @@ function renderCatEditor() {
       catMsg('「' + old + '」を「' + v + '」に変えました', false);
     });
 
-    const up = el('button', 'mini-btn', '↑');
-    up.type = 'button';
-    up.disabled = i === 0;
-    up.setAttribute('aria-label', '「' + c.name + '」を上へ');
-    up.addEventListener('click', () => {
-      [categories[i - 1], categories[i]] = [categories[i], categories[i - 1]];
-      changeCats(i - 1 === 0 ? sel('down') : sel('up'));
-    });
-    up.classList.add('up');
-
-    const down = el('button', 'mini-btn down', '↓');
-    down.type = 'button';
-    down.disabled = i === categories.length - 1;
-    down.setAttribute('aria-label', '「' + c.name + '」を下へ');
-    down.addEventListener('click', () => {
-      [categories[i], categories[i + 1]] = [categories[i + 1], categories[i]];
-      changeCats(i + 1 === categories.length - 1 ? sel('up') : sel('down'));
-    });
-
     const del = el('button', 'mini-btn del', '削除');
     del.type = 'button';
     del.disabled = categories.length === 1;
@@ -328,10 +329,107 @@ function renderCatEditor() {
       catMsg('「' + c.name + '」を削除しました', true);
     });
 
-    row.append(dot, name, up, down, del);
+    row.append(grip, dot, name, del);
+
+    if (open) {
+      const pal = el('div', 'palette');
+      pal.setAttribute('role', 'radiogroup');
+      pal.setAttribute('aria-label', '「' + c.name + '」の色');
+      pal.append(...paletteKeys.map((k) => {
+        const s = el('button', 'swatch');
+        s.type = 'button';
+        s.setAttribute('role', 'radio');
+        s.setAttribute('aria-checked', k === c.color);
+        s.setAttribute('aria-label', palettes[k].label);
+        s.title = palettes[k].label;
+        s.style.background = palettes[k].accent;
+        s.addEventListener('click', () => {
+          c.color = k;
+          openPaletteId = '';
+          changeCats(sel('color-dot'));
+        });
+        return s;
+      }));
+      row.append(pal);
+    }
     return row;
   }));
   $('cat-add-btn').disabled = categories.length >= MAX_CATEGORIES;
+}
+
+function moveCat(from, to) {
+  categories.splice(to, 0, categories.splice(from, 1)[0]);
+}
+
+// --- ドラッグで並べ替え（マウスと指の両方。Pointer Events を使う） ---
+function startDrag(e, row, from) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  const list = $('cat-list');
+  const panel = $('settings');
+  // パレットが開いていたら閉じてから測る（行の高さが変わるため）
+  if (openPaletteId) {
+    openPaletteId = '';
+    list.querySelector('.palette')?.remove();
+    list.querySelector('.color-dot[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+  }
+  const rows = [...list.children];
+  const scroll0 = panel.scrollTop;
+  const centers = rows.map((r) => { const b = r.getBoundingClientRect(); return b.top + scroll0 + b.height / 2; });
+  const step = rows.length > 1 ? centers[1] - centers[0] : 0; // 行の高さ＋すき間
+  const startY = e.clientY;
+  let lastY = e.clientY;
+  let to = from;
+  let frame = 0;
+
+  row.classList.add('dragging');
+  document.body.classList.add('is-dragging');
+  rows.forEach((r) => { if (r !== row) r.classList.add('shifting'); });
+
+  function update() {
+    const dy = lastY + panel.scrollTop - (startY + scroll0);
+    row.style.transform = 'translateY(' + dy + 'px)';
+    const center = centers[from] + dy;
+    to = centers.filter((c, j) => j !== from && c < center).length;
+    rows.forEach((r, j) => {
+      if (r === row) return;
+      const shift = from < to && j > from && j <= to ? -step : to < from && j >= to && j < from ? step : 0;
+      r.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+    });
+  }
+  function tick() {
+    // 画面の端に近づいたらパネルをスクロール
+    const b = panel.getBoundingClientRect();
+    if (lastY < b.top + 48) panel.scrollTop -= 8;
+    else if (lastY > b.bottom - 48) panel.scrollTop += 8;
+    update();
+    frame = requestAnimationFrame(tick);
+  }
+  function move(ev) {
+    if (ev.pointerId !== e.pointerId) return;
+    lastY = ev.clientY;
+    update();
+  }
+  function end(ev) {
+    if (ev.pointerId !== e.pointerId) return;
+    cancelAnimationFrame(frame);
+    if (ev.type === 'pointerup') { lastY = ev.clientY; update(); } // 速く動かして離したときも、離した位置で決める
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    document.body.classList.remove('is-dragging');
+    rows.forEach((r) => { r.style.transform = ''; r.classList.remove('shifting', 'dragging'); });
+    const id = categories[from].id;
+    if (ev.type === 'pointerup' && to !== from) {
+      moveCat(from, to);
+      changeCats('[data-id="' + id + '"] .grip');
+      list.querySelector('[data-id="' + id + '"]')?.classList.add('new');
+    }
+  }
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  frame = requestAnimationFrame(tick);
 }
 
 $('cat-form').addEventListener('submit', (e) => {
@@ -403,6 +501,7 @@ function closeSettings() {
   $('settings-btn').setAttribute('aria-expanded', 'false');
   newMemberNo = '';
   catUndo = null;
+  openPaletteId = '';
   renderMembers();
   renderCatEditor();
   hideMsg('member-ok', 'member-error');
@@ -414,7 +513,13 @@ $('settings-close').addEventListener('click', closeSettings);
 $('settings-backdrop').addEventListener('click', closeSettings);
 document.addEventListener('keydown', (e) => {
   if (!settingsOpen()) return;
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape' && openPaletteId) {
+    // 色のパレットが開いていたら、先にパレットだけ閉じる
+    const id = openPaletteId;
+    openPaletteId = '';
+    renderCatEditor();
+    $('cat-list').querySelector('[data-id="' + id + '"] .color-dot')?.focus();
+  } else if (e.key === 'Escape') {
     closeSettings();
   } else if (e.key === 'Tab') {
     // 開いている間は、フォーカスをパネルの中だけで回す

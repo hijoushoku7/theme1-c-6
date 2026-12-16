@@ -106,25 +106,57 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 .cat-list { display: flex; flex-direction: column; gap: 8px; }
 .cat-row {
   display: grid; align-items: center; gap: 8px;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "dot name up down del";
-  padding: 10px; border: 1px solid #DDE2D8; border-radius: 12px; background: #FBFCFA;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "grip dot name del"; /* パレットは開いたときだけ2段目に出る */
+  padding: 10px 10px 10px 4px; border: 1px solid #DDE2D8; border-radius: 12px; background: #FBFCFA;
 }
 .color-dot {
   grid-area: dot; width: 36px; height: 36px; border-radius: 50%;
   border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px #B9C4B3;
+}
+.color-dot[aria-expanded="true"] { box-shadow: 0 0 0 2px #1F2A21; }
+
+/* つまみ（ドラッグで並べ替え） */
+.grip {
+  grid-area: grip; width: 28px; height: 40px; padding: 0; border: 0; border-radius: 8px;
+  background: none; color: #8A9487; cursor: grab;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none; /* 指でドラッグしてもページがスクロールしないように */
+}
+.grip:hover { background: #EEF1EB; color: #3D463C; }
+.cat-row.shifting { transition: transform 0.15s ease; }
+.cat-row.dragging {
+  position: relative; z-index: 2; background: #FFFFFF;
+  border-color: #2F6B3A; box-shadow: 0 10px 24px rgba(31, 42, 33, 0.18);
+}
+.cat-row.dragging .grip { color: #1F4A27; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* 色のパレット */
+.palette {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px;
+  margin-left: 24px; padding: 10px 12px; background: #FFFFFF;
+  border: 1px solid #DDE2D8; border-radius: 12px; animation: fade-in 0.15s both;
+}
+.swatch {
+  position: relative; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px #D5DBD0;
+}
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 2px #1F2A21; }
+.swatch[aria-checked="true"]::after {
+  content: ""; position: absolute; left: 50%; top: 45%; width: 7px; height: 13px;
+  border: solid #FFFFFF; border-width: 0 3px 3px 0; transform: translate(-50%, -50%) rotate(45deg);
 }
 .cat-name { grid-area: name; height: 40px; }
 .mini-btn {
   min-width: 36px; height: 36px; padding: 0 8px; border-radius: 10px;
   border: 1px solid #D5DBD0; background: #FFFFFF; color: #3D463C; font-size: 15px; font-weight: 700;
 }
-.mini-btn.up { grid-area: up; }
-.mini-btn.down { grid-area: down; }
 .mini-btn.del { grid-area: del; color: #B3261E; font-size: 14px; }
 .mini-btn:disabled { opacity: 0.35; cursor: default; }
 .cat-form { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #E3E7DF; }
 .cat-add-row { display: flex; gap: 8px; }
+.cat-add-row .add-member-btn { flex: none; white-space: nowrap; }
 .text-btn {
   align-self: flex-start; height: 40px; padding: 0 4px; border: 0; background: none;
   color: #586257; font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
@@ -134,7 +166,8 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 @keyframes sheet-in { from { transform: translateX(40px); opacity: 0; } }
 @keyframes added { from { background: #BFDDB6; } }
 @media (prefers-reduced-motion: reduce) {
-  .backdrop, .settings, .ok, .member.new, .cat-row.new { animation: none; }
+  .backdrop, .settings, .ok, .member.new, .cat-row.new, .palette { animation: none; }
+  .cat-row.shifting { transition: none; }
 }
 
 /* 本体 */
@@ -370,6 +403,7 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 
   /* 設定パネルは画面幅いっぱいに */
   .settings { border-left: 0; padding: 16px 16px max(28px, env(safe-area-inset-bottom)); }
+  .palette { margin-left: 0; gap: 8px; padding: 10px; justify-content: space-between; } /* 6色を1行に */
 
   .main { gap: 14px; }
   .card { padding: 18px 16px; border-radius: 20px; gap: 14px; }
