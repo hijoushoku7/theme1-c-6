@@ -136,8 +136,9 @@
     ghost.classList.add('fx-card');
     ghost.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
 
+    // \uFE0E は iOS / Android で ♥ が絵文字になるのを防ぐ
     const bits = Array.from({ length: 36 }, (_, i) => {
-      const b = el('span', 'fx-bit', '★♥●'[i % 3]);
+      const b = el('span', 'fx-bit', ['★', '♥\uFE0E', '●'][i % 3]);
       b.style.setProperty('--a', i * 10 + Math.random() * 10 + 'deg');
       b.style.setProperty('--d', 180 + Math.random() * 380 + 'px');
       b.style.fontSize = 16 + Math.random() * 30 + 'px';
