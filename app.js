@@ -21,7 +21,8 @@ const tagColors = {
 };
 const detailConf = {
   '在庫': { label: 'ないもの', question: '在庫：何がなくなりましたか？', placeholder: '例: 鶏肉、ビール、おしぼり', button: '在庫切れを報告', bg: '#FDF3EC', border: '#E0A882', fg: '#8A3A0F', accent: '#C2571A', off: '#EFD9CB', offFg: '#8A5A3E' },
-  'コース変更': { label: '変更内容', question: 'コース変更：どう変わりましたか？', placeholder: '例: 18時 山田様 梅→松コース', button: 'コース変更を報告', bg: '#EEF4FB', border: '#9DBBE0', fg: '#1D4A80', accent: '#2C5E9E', off: '#D6E2F1', offFg: '#3E5C82' }
+  'コース変更': { label: '変更内容', question: 'コース変更：どう変わりましたか？', placeholder: '例: 18時 山田様 梅→松コース', button: 'コース変更を報告', bg: '#EEF4FB', border: '#9DBBE0', fg: '#1D4A80', accent: '#2C5E9E', off: '#D6E2F1', offFg: '#3E5C82' },
+  'その他': { label: '内容', question: 'その他：報告内容を入力してください', placeholder: '報告したい内容', button: '内容を報告', bg: '#F5F0F8', border: '#C9B6D8', fg: '#54327A', accent: '#76529A', off: '#E7DFED', offFg: '#6A5877' }
 };
 
 const state = {
