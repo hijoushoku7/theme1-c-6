@@ -103,6 +103,51 @@
     </section>
   </div>
 </div>
+
+<!-- スマッシュヒット演出の描画レイヤー -->
+<div id="fx" class="fx" aria-hidden="true"></div>
+
 <script src="app.js"></script>
+<script>
+// 確認事項が増えた時だけスマッシュヒット演出を出す（動きとタイミングは style.css）
+// app.js は入力のたびに一覧を作り直すので、件数が増えたかどうかで追加を見分ける
+{
+  const fx = $('fx');
+  const main = document.querySelector('.main');
+  const colors = ['#FF4F9A', '#FFD93B', '#7FE3C4', '#B79CFF', '#FFA98F'];
+  let count = state.reports.length;
+
+  new MutationObserver(() => {
+    const added = state.reports.length > count;
+    count = state.reports.length;
+    fx.replaceChildren();
+    main.classList.toggle('smash', added);
+    if (!added) return;
+
+    const row = $('reports').firstElementChild;
+    row.scrollIntoView({ block: 'nearest' });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // 一覧の枠で切れないように、複製を最前面で飛ばして最後に本物と入れ替える
+    const r = row.getBoundingClientRect();
+    fx.style.setProperty('--x', r.left + r.width / 2 + 'px');
+    fx.style.setProperty('--y', r.top + r.height / 2 + 'px');
+    const ghost = row.cloneNode(true);
+    ghost.classList.add('fx-card');
+    ghost.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+
+    const bits = Array.from({ length: 36 }, (_, i) => {
+      const b = el('span', 'fx-bit', '★♥●'[i % 3]);
+      b.style.setProperty('--a', i * 10 + Math.random() * 10 + 'deg');
+      b.style.setProperty('--d', 180 + Math.random() * 380 + 'px');
+      b.style.fontSize = 16 + Math.random() * 30 + 'px';
+      b.style.color = colors[i % colors.length];
+      return b;
+    });
+    fx.append(el('div', 'fx-dim'), el('div', 'fx-lines'), el('div', 'fx-flash'), el('div', 'fx-ring'), el('div', 'fx-ring late'),
+      ...bits, ghost, el('div', 'fx-text', 'ナイス報告!!'));
+  }).observe($('reports'), { childList: true });
+}
+</script>
 </body>
 </html>
