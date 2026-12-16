@@ -42,31 +42,105 @@ input::placeholder { color: #C3CABE; }
   display: flex; align-items: center; justify-content: center;
 }
 
-/* 設定パネル */
+/* 設定パネル（右から出る。外側・✕・Esc で閉じる） */
+body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロールさせない */
+.backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(31, 42, 33, 0.32); animation: fade-in 0.2s both; }
 .settings {
-  position: absolute; top: 100px; right: 32px; width: 320px; z-index: 10;
-  background: #FFFFFF; border: 1px solid #D5DBD0; border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(31, 42, 33, 0.14);
-  padding: 20px; display: flex; flex-direction: column; gap: 12px;
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 31;
+  width: min(420px, 100%); overflow-y: auto; overscroll-behavior: contain;
+  background: #FFFFFF; border-left: 1px solid #D5DBD0;
+  box-shadow: -12px 0 32px rgba(31, 42, 33, 0.14);
+  padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px;
+  animation: sheet-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
-.settings h3 { font-size: 18px; font-weight: 700; }
+.settings-head { display: flex; align-items: center; justify-content: space-between; }
+.settings-head h2 { font-size: 22px; font-weight: 700; color: #1F4A27; }
+.close-btn {
+  width: 44px; height: 44px; border-radius: 12px;
+  border: 1px solid #D5DBD0; background: #FFFFFF; color: #3D463C;
+  display: flex; align-items: center; justify-content: center;
+}
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #F3F5F0; border-radius: 12px; }
+.tab { height: 40px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 700; color: #586257; }
+.tab[aria-selected="true"] { background: #FFFFFF; color: #1F4A27; box-shadow: 0 1px 3px rgba(31, 42, 33, 0.14); }
+.tab-panel { display: flex; flex-direction: column; gap: 14px; }
+.settings h3 { font-size: 16px; font-weight: 700; }
+.list-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
+.count { font-size: 14px; color: #586257; font-variant-numeric: tabular-nums; }
+
 .member-form { display: flex; flex-direction: column; gap: 8px; }
 .member-form label { font-size: 14px; font-weight: 600; }
-.member-form input {
-  width: 100%; height: 40px; padding: 0 10px;
-  border: 1px solid #B9C4B3; border-radius: 8px; font-size: 15px;
+.member-form input, .cat-form input:not([type]), .cat-name {
+  width: 100%; height: 44px; padding: 0 12px;
+  border: 1px solid #B9C4B3; border-radius: 10px; font-size: 16px; /* 16px未満だと iPhone が入力時に拡大する */
+  background: #FFFFFF; outline-color: #2F6B3A;
 }
 .add-member-btn {
-  height: 40px; border: 0; border-radius: 8px;
+  height: 44px; padding: 0 18px; border: 0; border-radius: 10px;
   background: #1F4A27; color: #FFFFFF; font-size: 15px; font-weight: 700;
 }
-.member-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+.add-member-btn:disabled { background: #C3CABE; cursor: default; }
+
+/* 登録・変更できたことを知らせる */
+.ok {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  background: #E3EEDF; border-radius: 10px; color: #1F4A27; font-size: 15px; font-weight: 700;
+  animation: fade-in 0.2s both;
+}
+.ok svg { flex: none; }
+.undo-btn {
+  margin-left: auto; flex: none; height: 32px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid #A9C9A2; background: #FFFFFF; color: #1F4A27; font-size: 14px; font-weight: 700;
+}
+
+.member-list { display: flex; flex-direction: column; gap: 6px; }
 .member {
-  display: flex; justify-content: space-between;
+  display: flex; align-items: center; gap: 14px;
   padding: 8px 12px; background: #F3F5F0; border-radius: 10px; font-size: 16px;
 }
 .member-no { font-variant-numeric: tabular-nums; color: #586257; }
-.member-name { font-weight: 500; }
+.member-name { flex: 1; font-weight: 500; }
+.member.new, .cat-row.new { background: #E3EEDF; box-shadow: inset 0 0 0 2px #2F6B3A; animation: added 0.8s both; }
+.new-badge { padding: 2px 10px; border-radius: 999px; background: #2F6B3A; color: #FFFFFF; font-size: 13px; font-weight: 700; }
+
+/* 報告の項目の編集 */
+.cat-list { display: flex; flex-direction: column; gap: 8px; }
+.cat-row {
+  display: grid; align-items: center; gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "dot name up down del" ". opt opt opt opt";
+  padding: 10px; border: 1px solid #DDE2D8; border-radius: 12px; background: #FBFCFA;
+}
+.color-dot {
+  grid-area: dot; width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px #B9C4B3;
+}
+.cat-name { grid-area: name; height: 40px; }
+.mini-btn {
+  min-width: 36px; height: 36px; padding: 0 8px; border-radius: 10px;
+  border: 1px solid #D5DBD0; background: #FFFFFF; color: #3D463C; font-size: 15px; font-weight: 700;
+}
+.mini-btn.up { grid-area: up; }
+.mini-btn.down { grid-area: down; }
+.mini-btn.del { grid-area: del; color: #B3261E; font-size: 14px; }
+.mini-btn:disabled { opacity: 0.35; cursor: default; }
+.cat-opt { grid-area: opt; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3D463C; cursor: pointer; }
+.cat-opt input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #2F6B3A; }
+.cat-opt span { white-space: nowrap; }
+.primary-note { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #2F6B3A; color: #FFFFFF; font-size: 12px; font-weight: 700; }
+.cat-form { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #E3E7DF; }
+.cat-add-row { display: flex; gap: 8px; }
+.text-btn {
+  align-self: flex-start; height: 40px; padding: 0 4px; border: 0; background: none;
+  color: #586257; font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-in { from { transform: translateX(40px); opacity: 0; } }
+@keyframes added { from { background: #BFDDB6; } }
+@media (prefers-reduced-motion: reduce) {
+  .backdrop, .settings, .ok, .member.new, .cat-row.new { animation: none; }
+}
 
 /* 本体 */
 .main { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -286,7 +360,6 @@ input::placeholder { color: #C3CABE; }
   .main { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .card { overflow-y: visible; }
   .card-report { order: -1; min-height: 380px; } /* 報告する人が最初に使うので上に */
-  .settings { top: 92px; right: 20px; }
 }
 
 @media (max-width: 560px) {
@@ -302,9 +375,7 @@ input::placeholder { color: #C3CABE; }
   .icon-btn { width: 48px; height: 48px; border-radius: 14px; flex: none; }
 
   /* 設定パネルは画面幅いっぱいに */
-  .settings { top: 74px; left: 14px; right: 14px; width: auto; }
-  .member-form input { font-size: 16px; height: 44px; } /* 16px未満だと iPhone が入力時に拡大する */
-  .add-member-btn { height: 44px; }
+  .settings { border-left: 0; padding: 16px 16px max(28px, env(safe-area-inset-bottom)); }
 
   .main { gap: 14px; }
   .card { padding: 18px 16px; border-radius: 20px; gap: 14px; }
