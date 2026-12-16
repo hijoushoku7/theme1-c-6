@@ -179,7 +179,7 @@ input::placeholder { color: #C3CABE; }
 /* スマッシュヒット演出
    0〜0.12s 飛び込む → 〜0.7s スロー → --hit で着弾して弾ける → 1.3s で一覧に納まる
    報告完了画面の3秒以内に終わらせること */
-.fx { --hit: 0.8s; position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.fx { --hit: 0.8s; --zoom: 1.4; --slide: 11%; --drop: 60px; --spread: 1; position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
 .fx > * { position: absolute; }
 .fx-card { margin: 0; animation: fx-card 1.3s both; }
 .fx-card .bubble { box-shadow: 0 0 0 4px #FFD93B, 0 12px 36px rgba(255, 79, 154, 0.5); animation: fx-glow 0.3s 1s both; }
@@ -213,8 +213,8 @@ input::placeholder { color: #C3CABE; }
 
 @keyframes fx-card {
   0% { transform: translate(90%, 120px) scale(0.5) rotate(24deg); opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.9, 0.3, 1); }
-  9% { transform: translate(14%, 70px) scale(1.3) rotate(-7deg); opacity: 1; animation-timing-function: linear; }
-  54% { transform: translate(11%, 60px) scale(1.4) rotate(-4deg); animation-timing-function: cubic-bezier(0.8, 0, 1, 0.6); }
+  9% { transform: translate(calc(var(--slide) * 1.27), calc(var(--drop) + 10px)) scale(calc(var(--zoom) * 0.93)) rotate(-7deg); opacity: 1; animation-timing-function: linear; }
+  54% { transform: translate(var(--slide), var(--drop)) scale(var(--zoom)) rotate(-4deg); animation-timing-function: cubic-bezier(0.8, 0, 1, 0.6); }
   62% { transform: scale(1.12, 0.7); animation-timing-function: ease-out; }
   72% { transform: scale(0.95, 1.14); }
   82% { transform: scale(1.03, 0.95); }
@@ -239,7 +239,7 @@ input::placeholder { color: #C3CABE; }
 @keyframes fx-bit {
   0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(0.3); }
   1%, 60% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) rotate(300deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(calc(var(--d) * var(--spread))) rotate(300deg) scale(1); }
 }
 @keyframes fx-text {
   0% { opacity: 0; transform: translateX(-50%) rotate(-6deg) scale(2.6); }
@@ -354,4 +354,12 @@ input::placeholder { color: #C3CABE; }
 @media (max-width: 360px) {
   .cats { grid-template-columns: minmax(0, 1fr); }
   .cat { min-height: 60px; }
+}
+
+/* 演出：1カラムや背の低い画面では、カードを画面幅に収めて文字をカードの上に出す */
+@media (max-width: 860px), (max-height: 500px) {
+  .report { scroll-margin: 150px 0 40px; } /* 文字と着弾の揺れが入る余白 */
+  .fx { --zoom: 1.04; --slide: 0%; --drop: -40px; --spread: 0.6; }
+  .fx-lines { width: 220vmax; height: 220vmax; margin: -110vmax; }
+  .fx-text { top: calc(var(--y) - 130px); font-size: clamp(36px, 11vw, 56px); }
 }
