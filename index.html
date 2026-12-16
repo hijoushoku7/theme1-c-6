@@ -12,7 +12,6 @@
   <header class="header">
     <div class="brand">
       <h1>ほうれんそう</h1>
-      <p>シフトが終わったら、ひとこと報告</p>
     </div>
     <button id="settings-btn" class="icon-btn" aria-label="設定（社員登録・報告の項目）" aria-expanded="false" aria-controls="settings">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
@@ -58,11 +57,9 @@
           <p class="greeting"><span id="found-name"></span>さん、おつかれさまです</p>
           <button id="clear-num" class="small-btn">番号を変える</button>
         </div>
-        <label for="memo" class="muted">ひとことメモ（なくてもOK）</label>
-        <input id="memo" class="memo" autocomplete="off" placeholder="例: 明日の朝に入荷予定" maxlength="40">
+        <input id="memo" class="memo" autocomplete="off" placeholder="ひとことメモ" aria-label="ひとことメモ" maxlength="40">
 
         <div id="cat-step" class="cat-step">
-          <p id="cat-hint" class="muted"></p>
           <div id="cats" class="cats"></div>
         </div>
 
@@ -133,7 +130,6 @@
       <h3>報告の項目</h3>
       <span id="cat-count" class="count"></span>
     </div>
-    <p class="muted small">上から順に並びます。いちばん上は緑の目立つボタンになります。丸を押すと色が変わります。</p>
     <div id="cat-list" class="cat-list"></div>
     <p id="cat-ok" class="ok" role="status" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
@@ -148,7 +144,6 @@
         <input id="cat-name-input" autocomplete="off" maxlength="10" placeholder="例: 遅刻・早退">
         <button id="cat-add-btn" class="add-member-btn" type="submit">追加</button>
       </div>
-      <label class="cat-opt"><input id="cat-detail-input" type="checkbox" checked><span>内容を書いてから報告</span></label>
     </form>
     <button id="cat-reset" class="text-btn" type="button">最初の項目に戻す</button>
   </section>
