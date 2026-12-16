@@ -8,7 +8,7 @@ body {
   background: #F3F5F0;
 }
 h1, h2, h3, p { margin: 0; }
-button { font-family: inherit; cursor: pointer; }
+button { font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 input { font-family: inherit; }
 input::placeholder { color: #C3CABE; }
 
@@ -20,6 +20,7 @@ input::placeholder { color: #C3CABE; }
 /* 画面全体（ウィンドウに合わせる） */
 .page {
   width: 100%;
+  max-width: 1440px;
   height: 100vh;
   height: 100dvh;
   margin: 0 auto;
@@ -264,30 +265,101 @@ input::placeholder { color: #C3CABE; }
 }
 @keyframes fx-fade { from { opacity: 0; } }
 
-/* スマホ（縦持ち・横持ち）：報告を上、確認事項を下に積んでページごとスクロール */
-@media (max-width: 720px), (max-height: 500px) {
-  .page { height: auto; min-height: 100vh; min-height: 100dvh; padding: 16px; gap: 12px; }
-  .header { height: auto; }
-  .brand { flex-direction: column; gap: 2px; }
+/* ===== レスポンシブ =====
+   PC（861px〜）       ：左右2カラム、画面の高さに固定（カードの中だけスクロール）
+   タブレット（〜860px）：1カラム。報告を上、確認事項を下にして、ページ全体をスクロール
+   スマホ（〜560px）    ：余白と文字を小さく、ボタンは押しやすい大きさを保つ */
+
+/* 背の低いPC画面（ノートPCの横長ウィンドウなど）は、固定をやめてページごとスクロール */
+@media (max-height: 640px) and (min-width: 861px) {
+  .page { height: auto; min-height: 100dvh; }
+  .card { overflow-y: visible; }
+  .reports { max-height: 60vh; }
+}
+
+@media (max-width: 860px) {
+  .page {
+    height: auto; min-height: 100vh; min-height: 100dvh;
+    padding: 20px 20px 28px;
+    overflow-x: clip; /* 揺れ演出で横スクロールが出ないように */
+  }
+  .main { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .card { overflow-y: visible; }
+  .card-report { order: -1; min-height: 380px; } /* 報告する人が最初に使うので上に */
+  .settings { top: 92px; right: 20px; }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 14px max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    gap: 14px;
+  }
+
+  .header { height: auto; min-height: 52px; gap: 12px; }
+  .brand { flex-direction: column; align-items: flex-start; gap: 2px; }
   .brand h1 { font-size: 26px; }
-  .brand p { font-size: 14px; }
-  .icon-btn { width: 48px; height: 48px; }
-  .settings { top: 76px; right: 16px; width: min(320px, calc(100% - 32px)); }
-  .member-form input { font-size: 16px; } /* 16px未満だと iOS が入力時に拡大する */
+  .brand p { font-size: 13px; }
+  .icon-btn { width: 48px; height: 48px; border-radius: 14px; flex: none; }
 
-  .main { flex: none; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .card { padding: 16px; border-radius: 20px; }
-  .card-report { order: -1; min-height: 340px; }
-  .staff-no { width: 100%; max-width: 300px; height: 80px; font-size: 40px; }
+  /* 設定パネルは画面幅いっぱいに */
+  .settings { top: 74px; left: 14px; right: 14px; width: auto; }
+  .member-form input { font-size: 16px; height: 44px; } /* 16px未満だと iPhone が入力時に拡大する */
+  .add-member-btn { height: 44px; }
+
+  .main { gap: 14px; }
+  .card { padding: 18px 16px; border-radius: 20px; gap: 14px; }
+  .card h2 { font-size: 20px; }
+  .card-report { padding: 18px 16px 20px; gap: 16px; min-height: 340px; }
+  .row-between { flex-wrap: wrap; gap: 10px; }
+
+  /* 確認事項 */
+  .unreported-btn { height: 44px; padding: 0 14px; font-size: 15px; }
+  .chip { font-size: 15px; }
+  .report { gap: 10px; }
+  .avatar { width: 40px; height: 40px; font-size: 17px; }
+  .bubble { padding: 10px 12px; }
+  .bubble-head { flex-wrap: wrap; gap: 6px 8px; }
+  .report-name { font-size: 15px; }
+  .report-time { font-size: 13px; }
+  .report-line { font-size: 16px; }
+
+  /* ① ナンバー入力 */
+  .big-label { font-size: 18px; }
+  .staff-no { width: min(280px, 100%); height: 80px; font-size: 40px; border-radius: 18px; }
+
+  /* ② 報告事項 */
   .greeting { font-size: 18px; }
-  .small-btn { flex: none; }
-  .cat { min-height: 72px; font-size: 20px; }
-  .submit-btn { font-size: 18px; }
+  .memo { height: 52px; font-size: 16px; }
+  .muted { font-size: 14px; }
+  .cats { gap: 10px; }
+  .cat { min-height: 72px; font-size: 20px; border-radius: 16px; }
+  .detail-panel { padding: 16px; border-radius: 16px; }
+  .detail-question { font-size: 17px; }
+  .detail-input { height: 56px; font-size: 18px; }
+  .detail-actions { margin-top: 4px; gap: 10px; }
+  .back-btn { height: 60px; font-size: 16px; border-radius: 14px; }
+  .submit-btn { height: 60px; font-size: 18px; border-radius: 14px; }
 
-  /* 演出：カードを画面幅に収め、文字はカードの上に出す */
+  /* ③ 完了 */
+  .done-mark { width: 80px; height: 80px; }
+  .done-title { font-size: 28px; }
+  .done-text { font-size: 16px; }
+
+  /* 演出：小さい画面に合わせて文字と輪を縮める */
+  .fx-ring { width: 480px; height: 480px; margin: -240px; border-width: 28px; }
+  .fx-text { -webkit-text-stroke-width: 9px; }
+}
+
+/* とても狭い画面（〜360px）はカテゴリを1列に */
+@media (max-width: 360px) {
+  .cats { grid-template-columns: minmax(0, 1fr); }
+  .cat { min-height: 60px; }
+}
+
+/* 演出：1カラムや背の低い画面では、カードを画面幅に収めて文字をカードの上に出す */
+@media (max-width: 860px), (max-height: 500px) {
   .report { scroll-margin: 150px 0 40px; } /* 文字と着弾の揺れが入る余白 */
   .fx { --zoom: 1.04; --slide: 0%; --drop: -40px; --spread: 0.6; }
   .fx-lines { width: 220vmax; height: 220vmax; margin: -110vmax; }
-  .fx-ring { width: 360px; height: 360px; margin: -180px; border-width: 20px; }
-  .fx-text { left: 50%; top: calc(var(--y) - 130px); font-size: clamp(36px, 11vw, 56px); -webkit-text-stroke-width: 10px; }
+  .fx-text { top: calc(var(--y) - 130px); font-size: clamp(36px, 11vw, 56px); }
 }
