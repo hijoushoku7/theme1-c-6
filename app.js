@@ -112,12 +112,44 @@ function resetInput() {
   $('detail-input').value = '';
 }
 
+// 夜遅くまで開いている店のため、朝5時までは前の日として数える
+const DAY_START_HOUR = 5;
+
+function dayOf(at) {
+  const d = new Date(at);
+  d.setHours(d.getHours() - DAY_START_HOUR);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+function dayLabel(day) {
+  const d = new Date(day);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'[d.getDay()] + '）';
+}
+function todayReports() {
+  const today = dayOf(Date.now());
+  return state.reports.filter((r) => dayOf(r.at) === today);
+}
+function unreportedMembers() {
+  const names = todayReports().map((r) => r.name);
+  return members.filter((m) => !names.includes(m.name));
+}
+
+// タブレットは開いたままなので、日付が変わったら画面を作り直す（未報告が全員に戻る）
+let shownDay = dayOf(Date.now());
+setInterval(() => {
+  if (dayOf(Date.now()) === shownDay) return;
+  shownDay = dayOf(Date.now());
+  render();
+}, 60 * 1000);
+
 function renderReports() {
   save('horenso-reports', state.reports); // 追加・確認・削除のあとは必ずここを通る
   const list = $('reports');
   list.replaceChildren();
   if (state.reports.length === 0) list.append(el('p', 'muted', 'まだ報告はありません'));
   state.reports.forEach((r, index) => {
+    const day = dayOf(r.at);
+    if (index === 0 || dayOf(state.reports[index - 1].at) !== day) list.append(el('h3', 'report-day', dayLabel(day)));
     const [tagBg, tagFg] = (palettes[r.color] || palettes.gray).tag;
     const row = el('div', 'report');
     row.append(el('div', 'avatar', r.name.charAt(0)));
@@ -166,8 +198,7 @@ function renderReports() {
 }
 
 function renderUnreported() {
-  const names = state.reports.map((r) => r.name);
-  const unreported = members.filter((m) => !names.includes(m.name));
+  const unreported = unreportedMembers();
   $('unreported-count').textContent = unreported.length;
   $('unreported-btn').classList.toggle('on', state.showUnreported);
   $('unreported').hidden = !state.showUnreported;

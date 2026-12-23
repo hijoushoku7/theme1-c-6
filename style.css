@@ -205,6 +205,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 
 /* 報告一覧 */
 .reports { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+.report-day { padding-bottom: 4px; border-bottom: 1px solid #E3E7DF; font-size: 15px; font-weight: 700; color: #586257; }
 .report { display: flex; align-items: flex-start; gap: 14px; }
 .avatar {
   flex: none; width: 52px; height: 52px; border-radius: 50%;
@@ -320,7 +321,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   animation: fx-text 1.3s var(--hit) both;
 }
 .main.smash { animation: fx-shake 0.45s 0.8s linear; }
-.main.smash .report:first-child { animation: fx-reveal 1.28s; }
+.main.smash .report-day:first-child + .report { animation: fx-reveal 1.28s; }
 
 @keyframes fx-card {
   0% { transform: translate(90%, 120px) scale(0.5) rotate(24deg); opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.9, 0.3, 1); }
@@ -372,7 +373,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 
 @media (prefers-reduced-motion: reduce) {
   .main.smash { animation: none; }
-  .main.smash .report:first-child { animation: fx-fade 0.3s; }
+  .main.smash .report-day:first-child + .report { animation: fx-fade 0.3s; }
 }
 @keyframes fx-fade { from { opacity: 0; } }
 
