@@ -51,6 +51,7 @@
       <div id="step-input" class="step-center">
         <p id="staff-label" class="big-label">自分の名前を選んでください</p>
         <div id="staff-list" class="cats staff-list" role="group" aria-labelledby="staff-label"></div>
+        <button id="tour-btn" class="small-btn tour-btn" type="button">使い方を見る</button>
       </div>
 
       <!-- ② 報告事項を選ぶ -->
@@ -227,6 +228,31 @@
   </div>
 </dialog>
 
+<!-- 使い方の案内（初めて開いたときだけ自動で出る） -->
+<dialog id="tour" class="tour" aria-labelledby="tour-title" aria-describedby="tour-text">
+  <div id="tour-light" class="tour-light"></div>
+  <div id="tour-card" class="tour-card">
+    <svg class="tour-guide" viewBox="0 0 100 116" aria-hidden="true">
+      <path d="M50 74v34" stroke="#7CC36B" stroke-width="11" stroke-linecap="round"/><path d="M50 101v7" stroke="#E8638A" stroke-width="11" stroke-linecap="round"/>
+      <path d="M46 92C24 96 6 82 4 60c18-2 38 10 42 32zM54 92c22 4 40-10 42-32-18-2-38 10-42 32z" fill="#2F8F46"/>
+      <path d="M50 4c25 8 38 30 34 52-3 20-18 30-34 30S19 76 16 56C12 34 25 12 50 4z" fill="#45B361"/>
+      <path d="M50 14v22M50 28l-12-7M50 28l12-7" fill="none" stroke="#A5E0A8" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#16361F"><circle cx="38" cy="54" r="4.5"/><circle cx="62" cy="54" r="4.5"/></g><path d="M42 64q8 8 16 0" fill="none" stroke="#16361F" stroke-width="3.5" stroke-linecap="round"/>
+      <g fill="#FFA9BC"><circle cx="28" cy="63" r="5"/><circle cx="72" cy="63" r="5"/></g>
+    </svg>
+    <div class="tour-words" aria-live="polite">
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+    </div>
+    <div id="tour-dots" class="tour-dots" aria-hidden="true"></div>
+    <div class="tour-actions">
+      <button id="tour-skip" class="tour-skip" type="button">スキップ</button>
+      <button id="tour-back" class="tour-back" type="button">戻る</button>
+      <button id="tour-next" class="tour-next" type="button"></button>
+    </div>
+  </div>
+</dialog>
+
 <!-- スマッシュヒット演出の描画レイヤー -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
@@ -234,6 +260,7 @@
 <script src="themes.js"></script>
 <script src="qr.js"></script>
 <script src="line.js"></script>
+<script src="tour.js"></script>
 <script>
 // 確認事項が増えた時だけスマッシュヒット演出を出す（動きとタイミングは style.css）
 // app.js は入力のたびに一覧を作り直すので、件数が増えたかどうかで追加を見分ける
