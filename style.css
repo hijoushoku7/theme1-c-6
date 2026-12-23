@@ -260,6 +260,13 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   height: 64px; border: 2px solid; border-radius: 14px; padding: 0 18px;
   font-size: 22px; font-weight: 500; background: #FFFFFF;
 }
+.course-fields { display: flex; flex-direction: column; gap: 12px; }
+.course-field { display: flex; flex-direction: column; gap: 6px; }
+.course-field label { font-size: 16px; font-weight: 700; }
+.course-input {
+  height: 56px; border: 2px solid; border-radius: 12px; padding: 0 14px;
+  font-size: 18px; background: #FFFFFF; outline-color: #2F6B3A;
+}
 .detail-actions { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 .back-btn {
   height: 72px; border-radius: 18px; border: 1.5px solid #D5DBD0;
@@ -435,6 +442,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   .detail-panel { padding: 16px; border-radius: 16px; }
   .detail-question { font-size: 17px; }
   .detail-input { height: 56px; font-size: 18px; }
+  .course-field label { font-size: 15px; }
+  .course-input { height: 52px; font-size: 16px; }
   .detail-actions { margin-top: 4px; gap: 10px; }
   .back-btn { height: 60px; font-size: 16px; border-radius: 14px; }
   .submit-btn { height: 60px; font-size: 18px; border-radius: 14px; }
