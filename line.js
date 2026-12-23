@@ -9,7 +9,7 @@ function lineUrl(text) {
 
 // 報告1件を1行にする（例：・18:00 山田様 梅→松（佐藤 21:05））
 function reportLine(r) {
-  const text = [r.orderCustomer, r.detail].filter(Boolean).join(' ') || '（内容なし）';
+  const text = [r.orderCustomer, r.detail, r.stockCount !== '' && r.stockCount != null ? '残り' + r.stockCount + '個' : ''].filter(Boolean).join(' ') || '（内容なし）';
   return '・' + text + '（' + r.name + ' ' + r.time + '）';
 }
 

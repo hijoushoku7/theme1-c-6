@@ -71,6 +71,13 @@
           <label id="detail-question" for="detail-input" class="detail-question"></label>
           <div id="quick-picks" class="quick-picks" role="group" aria-label="よく使う言葉（押すと入力欄に入ります）" hidden></div>
           <input id="detail-input" class="detail-input" autocomplete="off" maxlength="40">
+          <div id="stock-fields" class="stock-fields" hidden>
+            <div class="course-field">
+              <label for="stock-count">残り個数</label>
+              <input id="stock-count" class="course-input" type="number" min="0" step="1" inputmode="numeric" placeholder="例: 5">
+            </div>
+            <p id="stock-error" class="error" role="alert" hidden>商品名と、0以上の残り個数を入力してください</p>
+          </div>
           <div id="course-fields" class="course-fields" hidden>
             <div class="course-row course-who">
               <div class="course-field">
