@@ -8,13 +8,16 @@ body {
   background: #F3F5F0;
 }
 
-/* 報告の項目の色（app.js が data-color を付ける） */
-[data-color="gray"] { --tag-bg: #E8ECE5; --tag-fg: #3D463C; --bg: #F3F5F0; --border: #C3CABE; --fg: #3D463C; --accent: #586257; }
-[data-color="orange"] { --tag-bg: #FDE3D2; --tag-fg: #8A3A0F; --bg: #FDF3EC; --border: #E0A882; --fg: #8A3A0F; --accent: #C2571A; }
-[data-color="blue"] { --tag-bg: #DCE8F7; --tag-fg: #1D4A80; --bg: #EEF4FB; --border: #9DBBE0; --fg: #1D4A80; --accent: #2C5E9E; }
-[data-color="purple"] { --tag-bg: #ECE4F4; --tag-fg: #54327A; --bg: #F5F0F8; --border: #C9B6D8; --fg: #54327A; --accent: #76529A; }
-[data-color="green"] { --tag-bg: #E3EEDF; --tag-fg: #1F4A27; --bg: #EEF5EC; --border: #A9C9A2; --fg: #1F4A27; --accent: #2F6B3A; }
-[data-color="pink"] { --tag-bg: #FBE1EA; --tag-fg: #8A1F4A; --bg: #FCF0F4; --border: #E3A6BD; --fg: #8A1F4A; --accent: #B23A6B; }
+/* 報告の項目の色（app.js が data-color を付ける）
+   --accent は明るい色なので、上にのせる文字は白ではなく濃い色（--on-accent）にする */
+[data-color="gray"] { --tag-bg: #E8ECE5; --tag-fg: #3D463C; --bg: #F5F7F3; --border: #C3CABE; --fg: #3D463C; --accent: #B9C4B3; --on-accent: #1F2A21; }
+[data-color="orange"] { --tag-bg: #FFE3C2; --tag-fg: #8A3C00; --bg: #FFF4E8; --border: #FFC183; --fg: #8A3C00; --accent: #FF9A3D; --on-accent: #3D1A00; }
+[data-color="yellow"] { --tag-bg: #FFF0B0; --tag-fg: #6B4E00; --bg: #FFFAE3; --border: #F2CF55; --fg: #6B4E00; --accent: #FFD233; --on-accent: #3A2C00; }
+[data-color="green"] { --tag-bg: #D2F5DD; --tag-fg: #0B5F2C; --bg: #EDFBF1; --border: #93DFAE; --fg: #0B5F2C; --accent: #4CD07D; --on-accent: #00310F; }
+[data-color="sky"] { --tag-bg: #CDF3F9; --tag-fg: #005C6B; --bg: #E9FAFD; --border: #86DDEC; --fg: #005C6B; --accent: #3FD0E6; --on-accent: #00303A; }
+[data-color="blue"] { --tag-bg: #D8E9FF; --tag-fg: #114C92; --bg: #EDF5FF; --border: #9CC8FF; --fg: #114C92; --accent: #5AA9FF; --on-accent: #00224D; }
+[data-color="purple"] { --tag-bg: #EADDFF; --tag-fg: #5A2AA3; --bg: #F6F0FF; --border: #CFB3FF; --fg: #5A2AA3; --accent: #B78BFF; --on-accent: #260057; }
+[data-color="pink"] { --tag-bg: #FFDCEA; --tag-fg: #9A1753; --bg: #FFF0F6; --border: #FFB3D2; --fg: #9A1753; --accent: #FF85B8; --on-accent: #4D0021; }
 
 h1, h2, h3, p { margin: 0; }
 button { font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -160,20 +163,20 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 .cat-row.dragging .grip { color: #1F4A27; }
 body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 
-/* 色のパレット */
+/* 色のパレット（8色を4色ずつ2段に） */
 .palette {
-  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px;
-  margin-left: 24px; padding: 10px 12px; background: #FFFFFF;
+  grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 44px); justify-content: space-around; gap: 12px;
+  margin-left: 24px; padding: 14px 12px; background: #FFFFFF;
   border: 1px solid #DDE2D8; border-radius: 12px; animation: fade-in 0.15s both;
 }
 .swatch {
-  position: relative; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--accent);
+  position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--accent);
   border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px #D5DBD0;
 }
 .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px #1F2A21; }
 .swatch[aria-checked="true"]::after {
-  content: ""; position: absolute; left: 50%; top: 45%; width: 7px; height: 13px;
-  border: solid #FFFFFF; border-width: 0 3px 3px 0; transform: translate(-50%, -50%) rotate(45deg);
+  content: ""; position: absolute; left: 50%; top: 45%; width: 8px; height: 16px;
+  border: solid var(--on-accent); border-width: 0 3.5px 3.5px 0; transform: translate(-50%, -50%) rotate(45deg);
 }
 .cat-name { grid-area: name; height: 40px; }
 .mini-btn {
@@ -315,13 +318,16 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   background: #FFFFFF; color: #1F2A21; font-size: 24px; font-weight: 700;
 }
 .cat.primary { border-color: #2F6B3A; background: #2F6B3A; color: #FFFFFF; }
+/* 項目ボタンに、店長画面で選んだ色を付ける（いちばん上がグレーのときは、上の緑のまま） */
+body:not([data-theme]) #cats .cat:not(.primary) { border-color: var(--accent); background: var(--bg); color: var(--fg); }
+body:not([data-theme]) #cats .primary:not([data-color="gray"]) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
 /* 在庫・コース変更の入力パネル */
 .detail-panel { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .detail-question { color: var(--fg); font-size: 20px; font-weight: 700; }
 .quick-picks { display: flex; flex-wrap: wrap; gap: 10px; }
 .pick { min-height: 48px; padding: 0 18px; border: 2px solid var(--border); border-radius: 999px; background: #FFFFFF; color: var(--fg); font-size: 18px; font-weight: 700; }
-.pick[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; }
+.pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .detail-input {
   height: 64px; border: 2px solid var(--border); outline-color: var(--accent); border-radius: 14px; padding: 0 18px;
   font-size: 22px; font-weight: 500; background: #FFFFFF;
@@ -331,24 +337,24 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .course-field { display: flex; flex-direction: column; gap: 6px; }
 .course-field label { font-size: 16px; font-weight: 700; }
 .course-input {
-  height: 56px; border: 2px solid #9DBBE0; border-radius: 12px; padding: 0 14px;
-  font-size: 18px; background: #FFFFFF; outline-color: #2F6B3A;
+  height: 56px; border: 2px solid var(--border); border-radius: 12px; padding: 0 14px;
+  font-size: 18px; background: #FFFFFF; outline-color: var(--accent);
   width: 100%; min-width: 0;
 }
 .course-row { display: grid; gap: 12px; align-items: end; }
 .course-who { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .course-change { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-.course-arrow { height: 56px; display: flex; align-items: center; font-size: 22px; font-weight: 700; color: #1D4A80; }
+.course-arrow { height: 56px; display: flex; align-items: center; font-size: 22px; font-weight: 700; color: var(--fg); }
 .course-preview {
-  padding: 10px 14px; border: 1.5px dashed #9DBBE0; border-radius: 10px;
-  background: #FFFFFF; color: #1D4A80; font-size: 16px; overflow-wrap: anywhere;
+  padding: 10px 14px; border: 1.5px dashed var(--border); border-radius: 10px;
+  background: #FFFFFF; color: var(--fg); font-size: 16px; overflow-wrap: anywhere;
 }
 .detail-actions { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 .back-btn {
   height: 72px; border-radius: 18px; border: 1.5px solid #D5DBD0;
   background: #FFFFFF; font-size: 18px; font-weight: 500; color: #3D463C;
 }
-.submit-btn { height: 72px; border-radius: 18px; border: none; background: var(--accent); color: #FFFFFF; font-size: 22px; font-weight: 700; }
+.submit-btn { height: 72px; border-radius: 18px; border: none; background: var(--accent); color: var(--on-accent); font-size: 22px; font-weight: 700; }
 
 .done-note { display: contents; }
 .cat-icon, .cat-sub, .detail-icon, .done-art, .done-bits { display: none; } /* themes.css の見た目でだけ使う */
@@ -493,7 +499,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 
   /* 設定パネルは画面幅いっぱいに */
   .settings { border-left: 0; padding: 16px 16px max(28px, env(safe-area-inset-bottom)); }
-  .palette { margin-left: 0; gap: 8px; padding: 10px; justify-content: space-between; } /* 6色を1行に */
+  .palette { margin-left: 0; }
 
   .main { gap: 14px; }
   .card { padding: 18px 16px; border-radius: 20px; gap: 14px; }
