@@ -218,10 +218,17 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .bubble-head { display: flex; align-items: center; gap: 10px; }
 .report-name { font-size: 16px; font-weight: 700; }
 .tag { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.report-status { padding: 2px 8px; border-radius: 999px; background: #FDE3D2; color: #8A3A0F; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.report:has(.report-confirm-btn:disabled) .report-status { background: #E3EEDF; color: #1F4A27; }
 .report-time { margin-left: auto; font-size: 14px; color: #586257; font-variant-numeric: tabular-nums; }
 .report-line { font-size: 19px; line-height: 1.5; }
 .detail-label { font-size: 14px; font-weight: 700; margin-right: 8px; }
 .detail-text { font-weight: 700; }
+.report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.report-actions button { min-height: 36px; padding: 0 12px; border-radius: 9px; font-size: 14px; font-weight: 700; }
+.report-confirm-btn { border: 1px solid #2F6B3A; background: #2F6B3A; color: #FFFFFF; }
+.report-confirm-btn:disabled { border-color: #A9C9A2; background: #E3EEDF; color: #1F4A27; cursor: default; }
+.report-delete-btn { border: 1px solid #D9A6A1; background: #FFFFFF; color: #B3261E; }
 
 /* ① 名前を選ぶ / ③ 完了 */
 .step-center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; text-align: center; }
@@ -422,6 +429,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   .bubble-head { flex-wrap: wrap; gap: 6px 8px; }
   .report-name { font-size: 15px; }
   .report-time { font-size: 13px; }
+  .report-status { font-size: 11px; }
   .report-line { font-size: 16px; }
 
   /* ① 名前を選ぶ */

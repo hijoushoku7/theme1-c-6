@@ -92,7 +92,7 @@ function report(cat, detail, orderCustomer = '') {
   const d = new Date();
   const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const text = (detail || '').trim();
-  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, memo: $('memo').value.trim(), time });
+  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, memo: $('memo').value.trim(), time, confirmed: false });
   $('done-text').textContent = m.name + 'さん ・ ' + (orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name);
   state.done = true;
   resetInput();
@@ -111,7 +111,7 @@ function resetInput() {
 function renderReports() {
   const list = $('reports');
   list.replaceChildren();
-  for (const r of state.reports) {
+  state.reports.forEach((r, index) => {
     const [tagBg, tagFg] = (palettes[r.color] || palettes.gray).tag;
     const row = el('div', 'report');
     row.append(el('div', 'avatar', r.name.charAt(0)));
@@ -120,7 +120,7 @@ function renderReports() {
     const tag = el('span', 'tag', r.category);
     tag.style.background = tagBg;
     tag.style.color = tagFg;
-    head.append(el('span', 'report-name', r.name), tag, el('span', 'report-time', r.time));
+    head.append(el('span', 'report-name', r.name), tag, el('span', 'report-status', r.confirmed ? '確認済み' : '未確認'), el('span', 'report-time', r.time));
     bubble.append(head);
     if (r.orderCustomer) {
       const p = el('p', 'report-line');
@@ -135,9 +135,28 @@ function renderReports() {
       bubble.append(p);
     }
     if (r.memo) bubble.append(el('p', 'report-line', r.memo));
+    const actions = el('div', 'report-actions');
+    const confirmButton = el('button', 'report-confirm-btn', r.confirmed ? '確認済み' : '確認する');
+    confirmButton.type = 'button';
+    confirmButton.disabled = !!r.confirmed;
+    confirmButton.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を確認済みにする');
+    confirmButton.addEventListener('click', () => {
+      r.confirmed = true;
+      renderReports();
+    });
+    const deleteButton = el('button', 'report-delete-btn', '削除');
+    deleteButton.type = 'button';
+    deleteButton.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を削除');
+    deleteButton.addEventListener('click', () => {
+      if (!window.confirm(r.name + 'さんの「' + r.category + '」の報告を削除します。よろしいですか？')) return;
+      state.reports.splice(index, 1);
+      render();
+    });
+    actions.append(confirmButton, deleteButton);
+    bubble.append(actions);
     row.append(bubble);
     list.append(row);
-  }
+  });
 }
 
 function renderUnreported() {
