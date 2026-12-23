@@ -1,12 +1,5 @@
-// 報告の項目の色（タグ・入力パネル・ボタンで使う）
-const palettes = {
-  gray: { label: 'グレー', tag: ['#E8ECE5', '#3D463C'], bg: '#F3F5F0', border: '#C3CABE', fg: '#3D463C', accent: '#586257', off: '#E3E7DF', offFg: '#5E675C' },
-  orange: { label: 'オレンジ', tag: ['#FDE3D2', '#8A3A0F'], bg: '#FDF3EC', border: '#E0A882', fg: '#8A3A0F', accent: '#C2571A', off: '#EFD9CB', offFg: '#8A5A3E' },
-  blue: { label: '青', tag: ['#DCE8F7', '#1D4A80'], bg: '#EEF4FB', border: '#9DBBE0', fg: '#1D4A80', accent: '#2C5E9E', off: '#D6E2F1', offFg: '#3E5C82' },
-  purple: { label: '紫', tag: ['#ECE4F4', '#54327A'], bg: '#F5F0F8', border: '#C9B6D8', fg: '#54327A', accent: '#76529A', off: '#E7DFED', offFg: '#6A5877' },
-  green: { label: '緑', tag: ['#E3EEDF', '#1F4A27'], bg: '#EEF5EC', border: '#A9C9A2', fg: '#1F4A27', accent: '#2F6B3A', off: '#D9E7D5', offFg: '#4A6B4F' },
-  pink: { label: 'ピンク', tag: ['#FBE1EA', '#8A1F4A'], bg: '#FCF0F4', border: '#E3A6BD', fg: '#8A1F4A', accent: '#B23A6B', off: '#F1D6E0', offFg: '#8A4F66' }
-};
+// 報告の項目の色の名前。色そのものは style.css と themes.css の [data-color] で決める
+const palettes = { gray: 'グレー', orange: 'オレンジ', blue: '青', purple: '紫', green: '緑', pink: 'ピンク' };
 const paletteKeys = Object.keys(palettes);
 
 const defaultMembers = [
@@ -23,6 +16,26 @@ const defaultCategories = [
   { id: 'other', name: 'その他', detail: true, color: 'purple', label: '内容', question: 'その他：報告内容を入力してください', placeholder: '報告したい内容', button: '内容を報告' }
 ];
 const MAX_CATEGORIES = 8;
+
+// 項目ボタンの絵と説明（themes.css の見た目でだけ出す）。店で足した項目は「その他」の絵にする
+const catIcons = {
+  none: 'M10 25l10 10 19-22',
+  stock: 'M20 4h8v9l5 7v22a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V20l5-7zM15 25h18M15 35h18',
+  course: 'M6 16h33l-8-9M42 32H9l8 9',
+  other: 'M6 9h36v24H24L14 42v-9H6zM15 18h18M15 25h11'
+};
+const catSubs = { none: '今日は報告することがない', stock: 'なくなった物', course: 'お客様のコースが変わった', other: '忘れ物、機械の調子など' };
+
+function catIcon(c) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('class', 'cat-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', catIcons[c.id] || catIcons[c.detail ? 'other' : 'none']);
+  svg.append(path);
+  return svg;
+}
 
 // 入力欄の上に出す「よく使う言葉」のボタン（項目の id ごと）
 const quickPicks = {
@@ -181,17 +194,14 @@ function renderReports() {
     }
     const day = dayOf(r.at);
     if (index === 0 || dayOf(state.reports[index - 1].at) !== day) list.append(el('h3', 'report-day', dayLabel(day)));
-    const [tagBg, tagFg] = (palettes[r.color] || palettes.gray).tag;
     const row = el('div', 'report');
+    row.dataset.color = palettes[r.color] ? r.color : 'gray';
     const avatar = el('div', unread ? 'avatar unread' : 'avatar', r.name.charAt(0));
     if (unread) avatar.title = '店長がまだ見ていない報告';
     row.append(avatar);
     const bubble = el('div', 'bubble');
     const head = el('div', 'bubble-head');
-    const tag = el('span', 'tag', r.category);
-    tag.style.background = tagBg;
-    tag.style.color = tagFg;
-    head.append(el('span', 'report-name', r.name), tag, el('span', 'report-status', r.confirmed ? '対応済み' : '未対応'), el('span', 'report-time', r.time));
+    head.append(el('span', 'report-name', r.name), el('span', 'tag', r.category), el('span', 'report-status', r.confirmed ? '対応済み' : '未対応'), el('span', 'report-time', r.time));
     bubble.append(head);
     if (r.orderCustomer) {
       const p = el('p', 'report-line');
@@ -200,9 +210,7 @@ function renderReports() {
     }
     if (r.detail) {
       const p = el('p', 'report-line');
-      const label = el('span', 'detail-label', r.label || '内容');
-      label.style.color = tagFg;
-      p.append(label, el('span', 'detail-text', r.detail));
+      p.append(el('span', 'detail-label tinted', r.label || '内容'), el('span', 'detail-text', r.detail));
       bubble.append(p);
     }
     const actions = el('div', 'report-actions');
@@ -265,7 +273,11 @@ function clearCourse() {
 // 報告画面の項目ボタン（いちばん上の項目は目立つボタン）
 function renderCats() {
   $('cats').replaceChildren(...categories.map((c, i) => {
-    const b = el('button', i === 0 ? 'cat primary' : 'cat', c.name);
+    const b = el('button', i === 0 ? 'cat primary' : 'cat');
+    b.dataset.color = c.color;
+    b.append(catIcon(c), el('span', 'cat-title', c.name));
+    // 名前を変えた項目には、元の説明が合わないので出さない
+    if (defaultCategories.some((d) => d.id === c.id && d.name === c.name)) b.append(el('span', 'cat-sub', catSubs[c.id]));
     b.addEventListener('click', () => {
       if (c.detail) {
         state.detailCat = c.id;
@@ -295,9 +307,6 @@ function renderStarters(c) {
   $('quick-picks').replaceChildren(...quickPicks[c.id].map((word) => {
     const b = el('button', 'pick', word);
     b.type = 'button';
-    b.style.borderColor = palettes[c.color].border;
-    b.style.color = palettes[c.color].fg;
-    b.style.background = '#FFFFFF';
     b.addEventListener('click', () => {
       const rest = current ? input.value.slice(current.length + 1) : input.value; // もう書いた内容は残す
       input.value = word + '：' + rest;
@@ -319,9 +328,6 @@ function renderQuickPicks(c) {
     const b = el('button', 'pick', word);
     b.type = 'button';
     b.setAttribute('aria-pressed', on);
-    b.style.borderColor = palettes[c.color].border;
-    b.style.color = on ? '#FFFFFF' : palettes[c.color].fg;
-    b.style.background = on ? palettes[c.color].accent : '#FFFFFF';
     b.addEventListener('click', () => {
       $('detail-input').value = (on ? items.filter((s) => s !== word) : [...items, word]).join('、');
       renderDetail();
@@ -334,25 +340,17 @@ function renderQuickPicks(c) {
 function renderDetail() {
   const c = currentCat();
   if (!c) return;
-  const dc = palettes[c.color];
   const t = catText(c);
-  const panel = $('detail-step');
-  panel.style.background = dc.bg;
-  panel.style.borderColor = dc.border;
+  $('detail-step').dataset.color = c.color;
+  $('detail-icon').replaceChildren(catIcon(c));
   $('detail-question').textContent = t.question;
-  $('detail-question').style.color = dc.fg;
   const input = $('detail-input');
   const isCourse = c.id === 'course';
   input.hidden = isCourse;
   $('course-fields').hidden = !isCourse;
   input.placeholder = t.placeholder;
   renderQuickPicks(c);
-  input.style.borderColor = dc.border;
-  input.style.outlineColor = dc.accent;
-  const btn = $('detail-submit');
-  btn.textContent = t.button;
-  btn.style.background = dc.accent; // 何も書かなくても報告できる
-  btn.style.color = '#FFFFFF';
+  $('detail-submit').textContent = t.button; // 何も書かなくても報告できる
 }
 
 // 報告画面の名前ボタン（社員番号は中で使うだけで、画面には出さない）
@@ -453,8 +451,7 @@ function renderToday() {
   $('today-date').textContent = dayLabel(dayOf(Date.now()));
   $('today-counts').replaceChildren(...categories.map((c) => {
     const box = el('div', 'today-count');
-    box.style.background = palettes[c.color].bg;
-    box.style.color = palettes[c.color].fg;
+    box.dataset.color = c.color;
     box.append(el('b', '', today.filter((r) => r.category === c.name).length), el('span', '', c.name));
     return box;
   }));
@@ -546,7 +543,6 @@ function catMsg(text, undo) {
 function renderCatEditor() {
   $('cat-count').textContent = categories.length + ' / ' + MAX_CATEGORIES;
   $('cat-list').replaceChildren(...categories.map((c, i) => {
-    const p = palettes[c.color];
     const row = el('div', 'cat-row');
     row.dataset.id = c.id;
     const sel = (cls) => '[data-id="' + c.id + '"] .' + cls;
@@ -570,9 +566,9 @@ function renderCatEditor() {
     const open = openPaletteId === c.id;
     const dot = el('button', 'color-dot');
     dot.type = 'button';
-    dot.style.background = p.accent;
+    dot.dataset.color = c.color;
     dot.title = '色を選ぶ';
-    dot.setAttribute('aria-label', '「' + c.name + '」の色：' + p.label);
+    dot.setAttribute('aria-label', '「' + c.name + '」の色：' + palettes[c.color]);
     dot.setAttribute('aria-expanded', open);
     dot.addEventListener('click', () => {
       openPaletteId = open ? '' : c.id;
@@ -623,9 +619,9 @@ function renderCatEditor() {
         s.type = 'button';
         s.setAttribute('role', 'radio');
         s.setAttribute('aria-checked', k === c.color);
-        s.setAttribute('aria-label', palettes[k].label);
-        s.title = palettes[k].label;
-        s.style.background = palettes[k].accent;
+        s.setAttribute('aria-label', palettes[k]);
+        s.title = palettes[k];
+        s.dataset.color = k;
         s.addEventListener('click', () => {
           c.color = k;
           openPaletteId = '';
@@ -746,7 +742,7 @@ $('cat-reset').addEventListener('click', () => {
 });
 
 // --- タブ ---
-const tabs = [$('tab-today'), $('tab-members'), $('tab-cats')];
+const tabs = [$('tab-today'), $('tab-members'), $('tab-cats'), $('tab-look')];
 function selectTab(tab) {
   for (const t of tabs) {
     const on = t === tab;
@@ -812,7 +808,7 @@ document.addEventListener('keydown', (e) => {
     closeSettings();
   } else if (e.key === 'Tab') {
     // 開いている間は、フォーカスをパネルの中だけで回す
-    const items = [...$('settings').querySelectorAll('button, input')].filter((x) => !x.disabled && x.tabIndex >= 0 && x.offsetParent);
+    const items = [...$('settings').querySelectorAll('button, input')].filter((x) => !x.disabled && x.tabIndex >= 0 && x.offsetParent && (x.type !== 'radio' || x.checked));
     const first = items[0];
     const last = items[items.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }

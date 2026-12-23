@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ほうれんそう 報告画面</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
 </head>
 <body>
+<!-- 見た目ごとの背景（themes.js が入れる） -->
+<div id="theme-bg" class="theme-bg" aria-hidden="true"></div>
+<div id="theme-top" class="theme-top" aria-hidden="true"></div>
 <div class="page">
 
   <header class="header">
@@ -21,7 +25,7 @@
   <div class="main">
 
     <!-- 左：確認事項 -->
-    <section class="card">
+    <section class="card card-check">
       <div class="row-between">
         <button id="unreported-btn" class="unreported-btn">
           今日の未報告
@@ -63,6 +67,7 @@
         </div>
 
         <div id="detail-step" class="detail-panel" hidden>
+          <div id="detail-icon" class="detail-icon" aria-hidden="true"></div>
           <label id="detail-question" for="detail-input" class="detail-question"></label>
           <div id="quick-picks" class="quick-picks" role="group" aria-label="よく使う言葉（押すと入力欄に入ります）" hidden></div>
           <input id="detail-input" class="detail-input" autocomplete="off" maxlength="40">
@@ -100,11 +105,15 @@
 
       <!-- ③ 報告完了 -->
       <div id="step-done" class="step-center" hidden>
+        <div id="done-bits" class="done-bits" aria-hidden="true"></div>
         <div class="done-mark">
           <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
         </div>
-        <p class="done-title">報告完了</p>
-        <p id="done-text" class="done-text"></p>
+        <div class="done-note">
+          <div id="done-art" class="done-art" aria-hidden="true"></div>
+          <p class="done-title">報告完了</p>
+          <p id="done-text" class="done-text"></p>
+        </div>
         <button id="back-btn" class="next-btn">次の人へ <span id="done-count" class="done-count"></span></button>
         <p class="muted">押さなくても、数字が0になると最初の画面に戻ります</p>
         <button id="line-now-btn" class="small-btn" type="button">急ぎ：この報告をLINEで知らせる</button>
@@ -135,6 +144,7 @@
     <button id="tab-today" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-today">今日</button>
     <button id="tab-members" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-members" tabindex="-1">社員</button>
     <button id="tab-cats" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-cats" tabindex="-1">報告の項目</button>
+    <button id="tab-look" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-look" tabindex="-1">見た目</button>
   </div>
 
   <!-- 今日のまとめ -->
@@ -191,6 +201,12 @@
     </form>
     <button id="cat-reset" class="text-btn" type="button">最初の項目に戻す</button>
   </section>
+
+  <!-- 見た目 -->
+  <section id="panel-look" class="tab-panel" role="tabpanel" aria-labelledby="tab-look" hidden>
+    <fieldset id="theme-list" class="theme-list"><legend>画面の見た目</legend></fieldset>
+    <p id="theme-error" class="error" role="alert" hidden>ブラウザーに保存できませんでした（閉じると元に戻ります）</p>
+  </section>
 </aside>
 
 <!-- LINE で送る（QR コードを自分のスマホで読み取る） -->
@@ -209,6 +225,7 @@
 <div id="fx" class="fx" aria-hidden="true"></div>
 
 <script src="app.js"></script>
+<script src="themes.js"></script>
 <script src="qr.js"></script>
 <script src="line.js"></script>
 <script>
@@ -228,6 +245,12 @@
     if (!added) return;
 
     const row = $('reports').querySelector('.report'); // 一番上は日付の見出しなので、最初の報告を探す
+    if (document.body.dataset.theme) { // 標準以外は、見た目ごとの完了画面（themes.css）で祝う
+      main.classList.remove('smash');
+      row.classList.add('fresh');
+      $('reports').scrollTop = 0;
+      return;
+    }
     row.scrollIntoView({ block: 'nearest' });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
