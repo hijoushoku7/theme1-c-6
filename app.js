@@ -98,7 +98,7 @@ function report(cat, detail, orderCustomer = '') {
   const d = new Date();
   const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const text = (detail || '').trim();
-  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, memo: $('memo').value.trim(), time, confirmed: false });
+  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, time, confirmed: false });
   $('done-text').textContent = m.name + 'さん ・ ' + (orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name);
   state.done = true;
   resetInput();
@@ -110,7 +110,6 @@ function report(cat, detail, orderCustomer = '') {
 function resetInput() {
   state.num = '';
   state.detailCat = '';
-  $('memo').value = '';
   $('detail-input').value = '';
 }
 
@@ -140,7 +139,6 @@ function renderReports() {
       p.append(label, el('span', 'detail-text', r.detail));
       bubble.append(p);
     }
-    if (r.memo) bubble.append(el('p', 'report-line', r.memo));
     const actions = el('div', 'report-actions');
     const confirmButton = el('button', 'report-confirm-btn', r.confirmed ? '確認済み' : '確認する');
     confirmButton.type = 'button';
@@ -275,7 +273,7 @@ function renderDetail() {
 function renderStaff() {
   $('staff-list').replaceChildren(...members.map((m) => {
     const b = el('button', 'cat', m.name);
-    b.addEventListener('click', () => { state.num = m.no; render(); $('memo').focus(); });
+    b.addEventListener('click', () => { state.num = m.no; render(); $('cats').firstElementChild.focus(); });
     return b;
   }));
 }
