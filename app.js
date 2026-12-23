@@ -572,6 +572,21 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/* ===== 放置されたら最初の画面に戻す =====
+   名前を選んだまま離れると、次の人が前の人の名前で報告してしまうため */
+const IDLE_MS = 60 * 1000;
+let idleTimer = null;
+
+function restartIdleTimer() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (!state.num) return; // だれも選ばれていなければ何もしない
+    resetInput();
+    render();
+  }, IDLE_MS);
+}
+for (const type of ['pointerdown', 'keydown', 'input']) document.addEventListener(type, restartIdleTimer);
+
 /* ===== 報告画面 ===== */
 
 $('detail-input').addEventListener('input', renderDetail);
