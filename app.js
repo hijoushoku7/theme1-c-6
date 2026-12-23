@@ -86,14 +86,14 @@ function currentCat() {
   return categories.find((c) => c.id === state.detailCat);
 }
 
-function report(cat, detail) {
+function report(cat, detail, orderCustomer = '') {
   const m = found();
   if (!m) return;
   const d = new Date();
   const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const text = (detail || '').trim();
-  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, memo: $('memo').value.trim(), time });
-  $('done-text').textContent = m.name + 'さん ・ ' + (text ? cat.name + '（' + text + '）' : cat.name);
+  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, memo: $('memo').value.trim(), time });
+  $('done-text').textContent = m.name + 'さん ・ ' + (orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name);
   state.done = true;
   resetInput();
   clearTimeout(timer);
@@ -123,6 +123,11 @@ function renderReports() {
     tag.style.color = tagFg;
     head.append(el('span', 'report-name', r.name), tag, el('span', 'report-time', r.time));
     bubble.append(head);
+    if (r.orderCustomer) {
+      const p = el('p', 'report-line');
+      p.append(el('span', 'detail-label', 'お客様'), el('span', 'detail-text', r.orderCustomer));
+      bubble.append(p);
+    }
     if (r.detail) {
       const p = el('p', 'report-line');
       const label = el('span', 'detail-label', r.label || '内容');
@@ -155,8 +160,11 @@ function renderCats() {
       if (c.detail) {
         state.detailCat = c.id;
         $('detail-input').value = '';
+        $('course-customer').value = '';
+        $('course-change').value = '';
+        $('course-error').hidden = true;
         render();
-        $('detail-input').focus();
+        (c.id === 'course' ? $('course-customer') : $('detail-input')).focus();
       } else {
         report(c);
       }
@@ -176,6 +184,9 @@ function renderDetail() {
   $('detail-question').textContent = t.question;
   $('detail-question').style.color = dc.fg;
   const input = $('detail-input');
+  const isCourse = c.id === 'course';
+  input.hidden = isCourse;
+  $('course-fields').hidden = !isCourse;
   input.placeholder = t.placeholder;
   input.style.borderColor = dc.border;
   input.style.outlineColor = dc.accent;
@@ -544,16 +555,32 @@ $('staff-no').addEventListener('input', (e) => {
   render();
 });
 $('detail-input').addEventListener('input', renderDetail);
+$('course-customer').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
+$('course-change').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
 $('clear-num').addEventListener('click', () => { resetInput(); render(); });
 $('detail-cancel').addEventListener('click', () => {
   state.detailCat = '';
   $('detail-input').value = '';
+  $('course-customer').value = '';
+  $('course-change').value = '';
+  $('course-error').hidden = true;
   render();
 });
 $('detail-submit').addEventListener('click', () => {
-  const v = $('detail-input').value;
   const c = currentCat();
-  if (c) report(c, v);
+  if (!c) return;
+  if (c.id === 'course') {
+    const customer = $('course-customer').value.trim();
+    const change = $('course-change').value.trim();
+    if (!customer || !change) {
+      $('course-error').hidden = false;
+      (!customer ? $('course-customer') : $('course-change')).focus();
+      return;
+    }
+    report(c, change, customer);
+    return;
+  }
+  report(c, $('detail-input').value);
 });
 $('back-btn').addEventListener('click', () => { clearTimeout(timer); state.done = false; render(); });
 $('unreported-btn').addEventListener('click', () => { state.showUnreported = !state.showUnreported; renderUnreported(); });

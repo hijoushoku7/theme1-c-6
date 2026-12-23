@@ -66,6 +66,17 @@
         <div id="detail-step" class="detail-panel" hidden>
           <label id="detail-question" for="detail-input" class="detail-question"></label>
           <input id="detail-input" class="detail-input" autocomplete="off" maxlength="40">
+          <div id="course-fields" class="course-fields" hidden>
+            <div class="course-field">
+              <label for="course-customer">お客様名・テーブル番号</label>
+              <input id="course-customer" class="course-input" autocomplete="off" maxlength="40" placeholder="例: 山田様 / 3番テーブル">
+            </div>
+            <div class="course-field">
+              <label for="course-change">変更内容（変更前 → 変更後）</label>
+              <input id="course-change" class="course-input" autocomplete="off" maxlength="40" placeholder="例: 梅コース → 松コース">
+            </div>
+            <p id="course-error" class="error" role="alert" hidden>お客様名・テーブル番号と変更内容を入力してください</p>
+          </div>
           <div class="detail-actions">
             <button id="detail-cancel" class="back-btn">戻る</button>
             <button id="detail-submit" class="submit-btn"></button>
