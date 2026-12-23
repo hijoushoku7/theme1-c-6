@@ -11,7 +11,7 @@ const defaultMembers = [
 // detail: true の項目は、中身を書いてから報告する
 const defaultCategories = [
   { id: 'none', name: '特になし', detail: false, color: 'gray' },
-  { id: 'stock', name: '在庫', detail: true, color: 'orange', label: 'ないもの', question: '在庫：なくなった商品名だけでOK（個数は不要）', placeholder: '例: 鶏肉、ビール、おしぼり', button: '在庫切れを報告' },
+  { id: 'stock', name: '在庫', detail: true, color: 'orange', label: '商品名', question: '在庫：商品名と残り個数を入力してください', placeholder: '例: 鶏肉', button: '在庫数を報告' },
   { id: 'course', name: 'コース変更', detail: true, color: 'blue', label: '変更内容', question: 'コース変更：どう変わりましたか？', placeholder: '例: 18時 山田様 梅→松コース', button: 'コース変更を報告' },
   { id: 'other', name: 'その他', detail: true, color: 'purple', label: '内容', question: 'その他：報告内容を入力してください', placeholder: '報告したい内容', button: '内容を報告' }
 ];
@@ -69,6 +69,12 @@ const categories = load('horenso-categories',
 // 前の文言のまま保存されている端末でも、在庫の見出しを新しい文言にする
 for (const c of categories) {
   if (c.question === '在庫：何がなくなりましたか？') c.question = defaultCategories.find((d) => d.id === 'stock').question;
+  if (c.id === 'stock') {
+    if (c.question === '在庫：なくなった商品名だけでOK（個数は不要）') c.question = defaultCategories.find((d) => d.id === 'stock').question;
+    if (c.label === 'ないもの') c.label = '商品名';
+    if (c.placeholder === '例: 鶏肉、ビール、おしぼり') c.placeholder = '例: 鶏肉';
+    if (c.button === '在庫切れを報告') c.button = '在庫数を報告';
+  }
 }
 
 // 名前を変えた項目や新しい項目は、文言を名前から作る
@@ -127,14 +133,15 @@ function finishDone() {
   render();
 }
 
-function report(cat, detail, orderCustomer = '') {
+function report(cat, detail, orderCustomer = '', stockCount = '') {
   const m = found();
   if (!m) return;
   const d = new Date();
   const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const text = (detail || '').trim();
-  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, time, confirmed: false });
-  $('done-text').textContent = m.name + 'さん ・ ' + (orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name);
+  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, stockCount, time, confirmed: false });
+  const reportedText = stockCount !== '' ? cat.name + '（' + text + '：残り' + stockCount + '個）' : orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name;
+  $('done-text').textContent = m.name + 'さん ・ ' + reportedText;
   state.reports[0].at = d.getTime();
   state.done = true;
   resetInput();
@@ -147,6 +154,7 @@ function resetInput() {
   state.num = '';
   state.detailCat = '';
   $('detail-input').value = '';
+  clearStock();
 }
 
 // 夜遅くまで開いている店のため、朝5時までは前の日として数える
@@ -213,6 +221,11 @@ function renderReports() {
       p.append(el('span', 'detail-label tinted', r.label || '内容'), el('span', 'detail-text', r.detail));
       bubble.append(p);
     }
+    if (r.stockCount !== '' && r.stockCount != null) {
+      const p = el('p', 'report-line');
+      p.append(el('span', 'detail-label tinted', '残り個数'), el('span', 'detail-text', r.stockCount + '個'));
+      bubble.append(p);
+    }
     const actions = el('div', 'report-actions');
     const confirmButton = el('button', 'report-confirm-btn', r.confirmed ? '対応済み' : '対応済みにする');
     confirmButton.type = 'button';
@@ -270,6 +283,11 @@ function clearCourse() {
   renderCoursePreview();
 }
 
+function clearStock() {
+  $('stock-count').value = '';
+  $('stock-error').hidden = true;
+}
+
 // 報告画面の項目ボタン（いちばん上の項目は目立つボタン）
 function renderCats() {
   $('cats').replaceChildren(...categories.map((c, i) => {
@@ -283,6 +301,7 @@ function renderCats() {
         state.detailCat = c.id;
         $('detail-input').value = '';
         clearCourse();
+        clearStock();
         render();
         // ボタンで選べる項目は、キーボードが出てボタンが隠れないように入力欄を選ばない
         (c.id === 'course' ? $('course-customer') : $('quick-picks').firstElementChild || $('detail-input')).focus();
@@ -346,8 +365,10 @@ function renderDetail() {
   $('detail-question').textContent = t.question;
   const input = $('detail-input');
   const isCourse = c.id === 'course';
+  const isStock = c.id === 'stock';
   input.hidden = isCourse;
   $('course-fields').hidden = !isCourse;
+  $('stock-fields').hidden = !isStock;
   input.placeholder = t.placeholder;
   renderQuickPicks(c);
   $('detail-submit').textContent = t.button; // 何も書かなくても報告できる
@@ -462,7 +483,7 @@ function renderToday() {
   const open = state.reports.filter((r) => !r.confirmed && !noDetail.includes(r.category));
   $('today-open').replaceChildren(...(open.length ? open.map((r) => {
     const row = el('div', 'today-row');
-    const text = [r.orderCustomer, r.detail].filter(Boolean).join(' ');
+    const text = [r.orderCustomer, r.detail, r.stockCount !== '' && r.stockCount != null ? '残り' + r.stockCount + '個' : ''].filter(Boolean).join(' ');
     const main = el('div', 'today-text');
     main.append(el('b', '', r.category + (text ? '：' + text : '')), el('span', 'count', dayLabel(dayOf(r.at)) + ' ' + r.time + ' ' + r.name));
     const b = el('button', 'today-ok', '対応済みにする');
@@ -845,6 +866,7 @@ $('detail-cancel').addEventListener('click', () => {
   state.detailCat = '';
   $('detail-input').value = '';
   clearCourse();
+  clearStock();
   render();
 });
 $('detail-submit').addEventListener('click', () => {
@@ -858,6 +880,18 @@ $('detail-submit').addEventListener('click', () => {
       return;
     }
     report(c, change, customer);
+    return;
+  }
+  if (c.id === 'stock') {
+    const product = $('detail-input').value.trim();
+    const count = $('stock-count').value.trim();
+    const validCount = count !== '' && Number.isInteger(Number(count)) && Number(count) >= 0;
+    if (!product || !validCount) {
+      $('stock-error').hidden = false;
+      (product ? $('stock-count') : $('detail-input')).focus();
+      return;
+    }
+    report(c, product, '', count);
     return;
   }
   report(c, $('detail-input').value);

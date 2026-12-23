@@ -327,6 +327,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   font-size: 22px; font-weight: 500; background: #FFFFFF;
 }
 .course-fields { display: flex; flex-direction: column; gap: 12px; }
+.stock-fields { display: flex; flex-direction: column; gap: 12px; }
 .course-field { display: flex; flex-direction: column; gap: 6px; }
 .course-field label { font-size: 16px; font-weight: 700; }
 .course-input {
