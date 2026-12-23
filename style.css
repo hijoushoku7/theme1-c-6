@@ -7,6 +7,15 @@ body {
   color: #1F2A21;
   background: #F3F5F0;
 }
+
+/* 報告の項目の色（app.js が data-color を付ける） */
+[data-color="gray"] { --tag-bg: #E8ECE5; --tag-fg: #3D463C; --bg: #F3F5F0; --border: #C3CABE; --fg: #3D463C; --accent: #586257; }
+[data-color="orange"] { --tag-bg: #FDE3D2; --tag-fg: #8A3A0F; --bg: #FDF3EC; --border: #E0A882; --fg: #8A3A0F; --accent: #C2571A; }
+[data-color="blue"] { --tag-bg: #DCE8F7; --tag-fg: #1D4A80; --bg: #EEF4FB; --border: #9DBBE0; --fg: #1D4A80; --accent: #2C5E9E; }
+[data-color="purple"] { --tag-bg: #ECE4F4; --tag-fg: #54327A; --bg: #F5F0F8; --border: #C9B6D8; --fg: #54327A; --accent: #76529A; }
+[data-color="green"] { --tag-bg: #E3EEDF; --tag-fg: #1F4A27; --bg: #EEF5EC; --border: #A9C9A2; --fg: #1F4A27; --accent: #2F6B3A; }
+[data-color="pink"] { --tag-bg: #FBE1EA; --tag-fg: #8A1F4A; --bg: #FCF0F4; --border: #E3A6BD; --fg: #8A1F4A; --accent: #B23A6B; }
+
 h1, h2, h3, p { margin: 0; }
 button { font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 input { font-family: inherit; }
@@ -59,7 +68,7 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
   border: 1px solid #D5DBD0; background: #FFFFFF; color: #3D463C;
   display: flex; align-items: center; justify-content: center;
 }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: #F3F5F0; border-radius: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(4, auto); gap: 4px; padding: 4px; background: #F3F5F0; border-radius: 12px; }
 .tab { height: 40px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 700; color: #586257; }
 .tab[aria-selected="true"] { background: #FFFFFF; color: #1F4A27; box-shadow: 0 1px 3px rgba(31, 42, 33, 0.14); }
 
@@ -75,7 +84,7 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 
 /* 今日のまとめ */
 .today-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
-.today-count { padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; font-size: 13px; font-weight: 700; }
+.today-count { padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; font-size: 13px; font-weight: 700; background: var(--bg); color: var(--fg); }
 .today-count b { font-size: 26px; line-height: 1.1; }
 .today-open { display: flex; flex-direction: column; gap: 8px; }
 .today-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #F3F5F0; }
@@ -130,7 +139,7 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
   padding: 10px 10px 10px 4px; border: 1px solid #DDE2D8; border-radius: 12px; background: #FBFCFA;
 }
 .color-dot {
-  grid-area: dot; width: 36px; height: 36px; border-radius: 50%;
+  grid-area: dot; background: var(--accent); width: 36px; height: 36px; border-radius: 50%;
   border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px #B9C4B3;
 }
 .color-dot[aria-expanded="true"] { box-shadow: 0 0 0 2px #1F2A21; }
@@ -158,7 +167,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   border: 1px solid #DDE2D8; border-radius: 12px; animation: fade-in 0.15s both;
 }
 .swatch {
-  position: relative; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  position: relative; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--accent);
   border: 3px solid #FFFFFF; box-shadow: 0 0 0 1.5px #D5DBD0;
 }
 .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px #1F2A21; }
@@ -175,7 +184,17 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .mini-btn:disabled { opacity: 0.35; cursor: default; }
 .cat-form { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid #E3E7DF; }
 .cat-add-row { display: flex; gap: 8px; }
-.cat-add-row .add-member-btn { flex: none; white-space: nowrap; }
+.cat-add-row .add-member-btn { flex: none; white-space: nowrap; }/* 見た目を選ぶ（見本の色は themes.css） */
+.theme-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; }
+.theme-list legend { padding: 0 0 10px; font-size: 16px; font-weight: 700; }
+.theme-option {
+  display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 8px;
+  border: 1px solid #DDE2D8; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer;
+}
+.theme-option:has(:checked) { background: #E3EEDF; box-shadow: inset 0 0 0 2px #2F6B3A; }
+.theme-option input { margin: 0 0 0 auto; width: 22px; height: 22px; accent-color: #2F6B3A; }
+.theme-thumb { flex: none; width: 108px; height: 60px; border-radius: 9px; border: 1px solid #D5DBD0; background: #F3F5F0; }
+
 .text-btn {
   align-self: flex-start; height: 40px; padding: 0 4px; border: 0; background: none;
   color: #586257; font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
@@ -245,12 +264,13 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 }
 .bubble-head { display: flex; align-items: center; gap: 10px; }
 .report-name { font-size: 16px; font-weight: 700; }
-.tag { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.tag { padding: 2px 10px; background: var(--tag-bg); color: var(--tag-fg); border-radius: 999px; font-size: 13px; font-weight: 700; }
 .report-status { padding: 2px 8px; border-radius: 999px; background: #FDE3D2; color: #8A3A0F; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .report:has(.report-confirm-btn:disabled) .report-status { background: #E3EEDF; color: #1F4A27; }
 .report-time { margin-left: auto; font-size: 14px; color: #586257; font-variant-numeric: tabular-nums; }
 .report-line { font-size: 19px; line-height: 1.5; }
 .detail-label { font-size: 14px; font-weight: 700; margin-right: 8px; }
+.detail-label.tinted { color: var(--tag-fg); }
 .detail-text { font-weight: 700; }
 .report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .report-actions button { min-height: 36px; padding: 0 12px; border-radius: 9px; font-size: 14px; font-weight: 700; }
@@ -296,13 +316,14 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 }
 .cat.primary { border-color: #2F6B3A; background: #2F6B3A; color: #FFFFFF; }
 
-/* 在庫・コース変更の入力パネル（色は app.js で設定） */
-.detail-panel { flex: 1; border: 1px solid; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-.detail-question { font-size: 20px; font-weight: 700; }
+/* 在庫・コース変更の入力パネル */
+.detail-panel { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.detail-question { color: var(--fg); font-size: 20px; font-weight: 700; }
 .quick-picks { display: flex; flex-wrap: wrap; gap: 10px; }
-.pick { min-height: 48px; padding: 0 18px; border: 2px solid; border-radius: 999px; font-size: 18px; font-weight: 700; }
+.pick { min-height: 48px; padding: 0 18px; border: 2px solid var(--border); border-radius: 999px; background: #FFFFFF; color: var(--fg); font-size: 18px; font-weight: 700; }
+.pick[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; }
 .detail-input {
-  height: 64px; border: 2px solid; border-radius: 14px; padding: 0 18px;
+  height: 64px; border: 2px solid var(--border); outline-color: var(--accent); border-radius: 14px; padding: 0 18px;
   font-size: 22px; font-weight: 500; background: #FFFFFF;
 }
 .course-fields { display: flex; flex-direction: column; gap: 12px; }
@@ -326,8 +347,10 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   height: 72px; border-radius: 18px; border: 1.5px solid #D5DBD0;
   background: #FFFFFF; font-size: 18px; font-weight: 500; color: #3D463C;
 }
-.submit-btn { height: 72px; border-radius: 18px; border: none; font-size: 22px; font-weight: 700; }
+.submit-btn { height: 72px; border-radius: 18px; border: none; background: var(--accent); color: #FFFFFF; font-size: 22px; font-weight: 700; }
 
+.done-note { display: contents; }
+.cat-icon, .cat-sub, .detail-icon, .done-art, .done-bits { display: none; } /* themes.css の見た目でだけ使う */
 .done-mark {
   width: 96px; height: 96px; border-radius: 50%; background: #2F6B3A;
   display: flex; align-items: center; justify-content: center;
