@@ -37,6 +37,7 @@
       </div>
 
       <div id="reports" class="reports"></div>
+      <button id="line-btn" class="line-btn" type="button">今日のまとめをLINEで送る</button>
     </section>
 
     <!-- 右：報告 -->
@@ -156,10 +157,24 @@
   </section>
 </aside>
 
+<!-- LINE で送る（QR コードを自分のスマホで読み取る） -->
+<dialog id="line-dialog" class="line-dialog" aria-labelledby="line-title">
+  <h2 id="line-title"></h2>
+  <p>自分のスマホのカメラで読み取ると、LINE に下の文章が入ります。店のグループを選んで送ってください。</p>
+  <canvas id="line-qr" class="line-qr" role="img" aria-label="LINE で送るための QR コード"></canvas>
+  <pre id="line-text" class="line-text"></pre>
+  <div class="line-actions">
+    <button id="line-close" class="small-btn" type="button">閉じる</button>
+    <a id="line-link" class="line-link" target="_blank" rel="noopener">この端末のLINEで送る</a>
+  </div>
+</dialog>
+
 <!-- スマッシュヒット演出の描画レイヤー -->
 <div id="fx" class="fx" aria-hidden="true"></div>
 
 <script src="app.js"></script>
+<script src="qr.js"></script>
+<script src="line.js"></script>
 <script>
 // 確認事項が増えた時だけスマッシュヒット演出を出す（動きとタイミングは style.css）
 // app.js は入力のたびに一覧を作り直すので、件数が増えたかどうかで追加を見分ける
