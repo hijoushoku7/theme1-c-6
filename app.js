@@ -87,6 +87,15 @@ function catText(c) {
   };
 }
 
+// 報告に「未対応・対応済み」を付ける項目かどうか。店長画面で選んでいなければ、内容を書く項目にだけ付ける
+function needsAction(c) {
+  return c.action ?? c.detail;
+}
+function reportNeedsAction(r) {
+  const c = categories.find((o) => o.name === r.category);
+  return c ? needsAction(c) : !!r.detail; // もうない項目の報告は、内容があるものにだけ付ける
+}
+
 const state = {
   num: '',
   detailCat: '', // 入力中の項目の id
@@ -208,7 +217,9 @@ function renderReports() {
     row.append(avatar);
     const bubble = el('div', 'bubble');
     const head = el('div', 'bubble-head');
-    head.append(el('span', 'report-name', r.name), el('span', 'tag', r.category), el('span', 'report-status', r.confirmed ? '対応済み' : '未対応'), el('span', 'report-time', r.time));
+    head.append(el('span', 'report-name', r.name), el('span', 'tag', r.category));
+    if (reportNeedsAction(r)) head.append(el('span', 'report-status', r.confirmed ? '対応済み' : '未対応'));
+    head.append(el('span', 'report-time', r.time));
     bubble.append(head);
     if (r.orderCustomer) {
       const p = el('p', 'report-line');
@@ -242,7 +253,8 @@ function renderReports() {
       state.reports.splice(index, 1);
       render();
     });
-    actions.append(confirmButton, deleteButton);
+    if (reportNeedsAction(r)) actions.append(confirmButton);
+    actions.append(deleteButton);
     bubble.append(actions);
     row.append(bubble);
     list.append(row);
@@ -478,9 +490,8 @@ function renderToday() {
   }));
   const names = unreportedMembers().map((m) => m.name);
   $('today-unreported').replaceChildren(...(names.length ? names.map((n) => el('span', 'chip', n)) : [el('p', 'all-reported', '全員報告済みです')]));
-  // 「特になし」は確認しなくてよいので出さない。前の日の分も、対応するまで残す
-  const noDetail = categories.filter((c) => !c.detail).map((c) => c.name);
-  const open = state.reports.filter((r) => !r.confirmed && !noDetail.includes(r.category));
+  // 対応がいらない項目は出さない。前の日の分も、対応するまで残す
+  const open = state.reports.filter((r) => !r.confirmed && reportNeedsAction(r));
   $('today-open').replaceChildren(...(open.length ? open.map((r) => {
     const row = el('div', 'today-row');
     const text = [r.orderCustomer, r.detail, r.stockCount !== '' && r.stockCount != null ? '残り' + r.stockCount + '個' : ''].filter(Boolean).join(' ');
@@ -671,7 +682,19 @@ function renderCatEditor() {
       catMsg('「' + c.name + '」を削除しました', true);
     });
 
-    row.append(grip, dot, name, del);
+    // 「特になし」のように対応がいらない項目は、チェックを外しておく
+    const check = el('label', 'cat-check');
+    const box = el('input');
+    box.type = 'checkbox';
+    box.checked = needsAction(c);
+    box.setAttribute('aria-label', '「' + c.name + '」の報告に「未対応・対応済み」を付ける');
+    box.addEventListener('change', () => {
+      c.action = box.checked;
+      changeCats(sel('cat-check input'));
+    });
+    check.append(box, '「未対応・対応済み」を付ける');
+
+    row.append(grip, dot, name, del, check);
 
     if (open) {
       const pal = el('div', 'palette');
