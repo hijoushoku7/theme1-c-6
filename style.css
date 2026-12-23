@@ -135,7 +135,7 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
 .cat-row {
   display: grid; align-items: center; gap: 8px;
   grid-template-columns: auto auto minmax(0, 1fr) auto;
-  grid-template-areas: "grip dot name del"; /* パレットは開いたときだけ2段目に出る */
+  grid-template-areas: "grip dot name del" ". . check check"; /* パレットは開いたときだけ3段目に出る */
   padding: 10px 10px 10px 4px; border: 1px solid #DDE2D8; border-radius: 12px; background: #FBFCFA;
 }
 .color-dot {
@@ -176,6 +176,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   border: solid #FFFFFF; border-width: 0 3px 3px 0; transform: translate(-50%, -50%) rotate(45deg);
 }
 .cat-name { grid-area: name; height: 40px; }
+.cat-check { grid-area: check; min-height: 32px; display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.cat-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #2F6B3A; }
 .mini-btn {
   min-width: 36px; height: 36px; padding: 0 8px; border-radius: 10px;
   border: 1px solid #D5DBD0; background: #FFFFFF; color: #3D463C; font-size: 15px; font-weight: 700;
