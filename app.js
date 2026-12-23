@@ -845,7 +845,7 @@ let idleTimer = null;
 function restartIdleTimer() {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
-    if (!state.num) return; // だれも選ばれていなければ何もしない
+    if (!state.num || $('tour').open) return; // だれも選ばれていないときと、使い方の案内の途中は何もしない
     resetInput();
     render();
   }, IDLE_MS);
