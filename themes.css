@@ -36,7 +36,12 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme] #cats { flex: 1 1 auto; max-height: 600px; grid-auto-rows: minmax(150px, 1fr); }
 [data-theme] #cats:has(> :nth-child(5)) { max-height: none; grid-auto-rows: minmax(128px, 1fr); }
 [data-theme] .staff-list { flex: none; }
-[data-theme] .staff-list .cat { min-height: 96px; font-size: 27px; border: var(--in-line); border-radius: var(--btn-r); background: var(--in-bg); }
+[data-theme] .staff-art { display: block; }
+[data-theme] .staff-initial { display: none; }
+[data-theme] .staff { position: relative; min-height: 0; padding: 0; border-radius: 24px; background: none; }
+[data-theme] .staff.picked { z-index: 5; }
+[data-theme] .staff-body { position: relative; padding: 0; gap: 0; }
+[data-theme] .staff-name { line-height: 1.2; font-weight: 900; }
 [data-theme] #cats .cat { position: relative; display: flex; flex-direction: column; }
 [data-theme] .cat-icon { display: block; flex: none; fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 [data-theme] .cat-title { font-size: 30px; line-height: 1.2; font-weight: 900; }
@@ -46,8 +51,8 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme] #cats .cat:nth-child(2) { animation-delay: 0.08s; }
 [data-theme] #cats .cat:nth-child(3) { animation-delay: 0.16s; }
 [data-theme] #cats .cat:nth-child(n + 4) { animation-delay: 0.24s; }
-[data-theme] .page :is(.pick, .small-btn, .next-btn, .submit-btn, .back-btn, .staff-list .cat, .line-btn) { transition: transform 0.35s cubic-bezier(0.2, 2, 0.4, 1); }
-[data-theme] .page :is(.pick, .small-btn, .next-btn, .submit-btn, .back-btn, .staff-list .cat, .line-btn):active { transform: scale(0.95); }
+[data-theme] .page :is(.pick, .small-btn, .next-btn, .submit-btn, .back-btn, .line-btn) { transition: transform 0.35s cubic-bezier(0.2, 2, 0.4, 1); }
+[data-theme] .page :is(.pick, .small-btn, .next-btn, .submit-btn, .back-btn, .line-btn):active { transform: scale(0.95); }
 
 /* 入力 */
 [data-theme] .detail-panel { position: relative; flex: 1 1 auto; max-height: 600px; padding: 28px 30px; border: 0; border-radius: var(--form-r); background: var(--form-bg); color: var(--form-ink); gap: 18px; }
@@ -144,6 +149,9 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="aurora"] #cats { gap: 20px; }
 [data-theme="aurora"] #cats .cat { padding: 24px; justify-content: space-between; gap: 6px; border-radius: 28px; text-align: left; transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); animation: t-up 0.7s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
 [data-theme="aurora"] #cats .cat:hover { transform: translateY(-6px); }
+@media (hover: hover) { /* 傾くカード（Hover.dev・React Bits の TiltedCard 風） */
+  [data-theme="aurora"] #cats .cat:hover { transform: perspective(800px) rotateX(calc(var(--ty, 0) * -12deg)) rotateY(calc(var(--tx, 0) * 14deg)) translateY(-6px); transition-duration: 0.12s; }
+}
 [data-theme="aurora"] #cats .cat:active { transform: scale(0.95); }
 @property --angle { syntax: "<angle>"; inherits: false; initial-value: 40deg; }
 [data-theme="aurora"] #cats .cat::before { /* 枠を回る光 */
@@ -197,8 +205,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="noren"] .card-check { padding: 0; background: none; border-radius: 0; }
 [data-theme="noren"] .card-check > .row-between { min-height: 48px; padding-right: 60px; }
 [data-theme="noren"] .unreported-head { background: linear-gradient(#B5140F, #CF2A1A 45%, #B5140F); box-shadow: 0 0 26px #FF7A2A; transform-origin: 50% 0; animation: t-swing 3.8s ease-in-out infinite alternate; }
-[data-theme="noren"] :is(.detail-panel, .staff-list .cat) { background: var(--wood); box-shadow: var(--board); }
-[data-theme="noren"] .staff-list .cat { border: 0; }
+[data-theme="noren"] .detail-panel { background: var(--wood); box-shadow: var(--board); }
 [data-theme="noren"] .cat-step > .muted { padding-bottom: 14px; }
 [data-theme="noren"] #cats { max-height: 480px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(300px, 1fr); gap: 18px; }
 [data-theme="noren"] #cats:has(> :nth-child(5)) { grid-auto-rows: minmax(200px, 1fr); gap: 34px 18px; }
@@ -295,7 +302,8 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="blocks"] .card-report { padding-top: var(--head); }
 [data-theme="blocks"] :is(.greeting, .big-label, .card h2, .cat-title, .detail-question, .done-title, .next-btn, .submit-btn, .back-btn) { font-family: var(--big); font-weight: 400; }
 [data-theme="blocks"] :is(.greeting, .big-label) { font-size: clamp(20px, 2.3vw, 32px); }
-[data-theme="blocks"] #step-input { padding: 0 32px 32px; }
+[data-theme="blocks"] .big-label { padding: 0 32px; }
+[data-theme="blocks"] .tour-btn { margin: 0 32px 32px; }
 [data-theme="blocks"] :is(.step-choose > .row-between, .cat-step > .muted) { padding: 0 32px; }
 [data-theme="blocks"] .page .small-btn { border-width: 3px; }
 [data-theme="blocks"] #cats { max-height: none; gap: 0; }
@@ -375,6 +383,145 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   [data-theme="sea"] .card-check { margin-top: 100px; min-height: calc(100% - 100px); } /* 夕日と船を見せる */
 }
 
+/* ===== 押したときの演出・ボタンの光（参考：React Bits / Magic UI / Aceternity / Hover.dev / Uiverse） ===== */
+/* 火花と波紋（ClickSpark）。粒の色と形は見た目ごとの --b1〜b4・--bit-r を使う */
+.tap-fx { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.tap-burst { position: absolute; }
+.tap-burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: var(--bit-r, 2px); background: var(--b1); rotate: var(--a); animation: t-spark 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+.tap-burst i:nth-child(3n) { background: var(--b2); }
+.tap-burst i:nth-child(3n + 1) { background: var(--b3); }
+.tap-burst .tap-ring { left: -30px; top: -30px; width: 60px; height: 60px; border: 3px solid var(--c, var(--b1)); border-radius: 50%; background: none; rotate: none; animation: t-tap-ring 0.6s ease-out forwards; }
+[data-theme="aurora"] .tap-burst i:not(.tap-ring) { left: -1.5px; width: 3px; height: 16px; border-radius: 2px; filter: drop-shadow(0 0 6px var(--b1)); }
+[data-theme="noren"] .tap-burst i:not(.tap-ring) { width: 6px; height: 6px; border-radius: 50%; background: #FFB347; box-shadow: 0 0 8px #FF7A2A; }
+[data-theme="noren"] .tap-burst .tap-ring { border-radius: 6px; border-color: #C4271F; }
+[data-theme="field"] .tap-burst i:not(.tap-ring) { width: 12px; height: 12px; }
+[data-theme="blocks"] .tap-burst .tap-ring { border: 5px solid #111111; border-radius: 0; }
+[data-theme="sea"] .tap-burst i:not(.tap-ring) { width: 10px; height: 10px; border: 2px solid #FFFFFF; background: rgba(255, 255, 255, 0.25); }
+[data-theme="sea"] .tap-burst .tap-ring { border-color: #FFFFFF; box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.25); animation-duration: 0.8s; }
+
+/* 主役のボタンを光が横切る（Magic UI の Shimmer Button）。色ブロックは平らなままにする */
+[data-theme]:not([data-theme="blocks"]) :is(.submit-btn, .next-btn) { position: relative; overflow: hidden; }
+[data-theme]:not([data-theme="blocks"]) :is(.submit-btn, .next-btn)::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+  animation: t-shine 3s ease-in-out infinite;
+}
+
+/* 夜のオーロラ：カーソルを追う光（SpotlightCard）、光る文字（ShinyText）、選んだ言葉が脈打つ */
+[data-theme="aurora"] :is(#cats .cat, .detail-panel)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c, #8FF0BD) 30%, transparent), transparent 70%);
+}
+[data-theme="aurora"] :is(#cats .cat, .detail-panel):hover::after { opacity: 1; }
+[data-theme="aurora"] .pick[aria-pressed="true"] { animation: t-glow 1.4s ease-in-out infinite alternate; }
+[data-theme="aurora"] .done-title {
+  background: linear-gradient(110deg, #F1FBF5 35%, #8FF0BD 44%, #FFFFFF 50%, #FFA268 56%, #F1FBF5 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: t-shiny 3s linear infinite;
+}
+
+/* 居酒屋ののれん：木札を照らすちょうちんの明かり、送るボタンの火がゆらぐ */
+[data-theme="noren"] .staff-list .cat { position: relative; }
+[data-theme="noren"] :is(.cat, .detail-panel)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s; mix-blend-mode: soft-light;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), #FFE2A0, transparent 70%);
+}
+[data-theme="noren"] :is(.cat, .detail-panel):hover::after { opacity: 1; }
+[data-theme="noren"] .submit-btn { animation: t-flicker 2.6s ease-in-out infinite; }
+
+/* ほうれん草ばたけ：押しこめる立体ボタン（Uiverse）、種の袋に光が走る */
+[data-theme="field"] :is(.submit-btn, .next-btn, .back-btn):hover { transform: translateY(-3px); }
+[data-theme="field"] .page :is(.submit-btn, .next-btn, .back-btn):active { transform: translateY(6px) scale(0.98); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2); }
+[data-theme="field"] #cats .cat::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.7) 50%, transparent 70%);
+}
+[data-theme="field"] #cats .cat:hover::after { transform: translateX(120%); transition: transform 0.7s ease-out; }
+
+/* 色ブロック：黒い影がずれる四角いボタン（ネオブルータリズム）、タイルに斜線が流れる、送るボタンが下から塗られる */
+[data-theme="blocks"] .page :is(.staff-list .cat, .small-btn, .icon-btn) { box-shadow: 6px 6px 0 #111111; transition: transform 0.15s, box-shadow 0.15s; }
+[data-theme="blocks"] .page :is(.staff-list .cat, .small-btn, .icon-btn):hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #111111; }
+[data-theme="blocks"] .page :is(.staff-list .cat, .small-btn, .icon-btn):active { transform: translate(6px, 6px); box-shadow: 0 0 0 #111111; }
+[data-theme="blocks"] #cats .cat::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+  background: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.13) 0 14px, transparent 14px 28px) 0 0 / 40px 40px;
+}
+[data-theme="blocks"] #cats .cat:hover::after { opacity: 1; animation: t-stripe 0.8s linear infinite; }
+[data-theme="blocks"] .submit-btn { transition: box-shadow 0.35s cubic-bezier(0.7, 0, 0.15, 1), color 0.35s, transform 0.35s cubic-bezier(0.2, 2, 0.4, 1); }
+[data-theme="blocks"] .submit-btn:hover { box-shadow: inset 0 -100px 0 #FFD21F; color: #111111; }
+
+/* 夕焼けの海：あわがぷるんとゆがむ（Uiverse の blob） */
+[data-theme="sea"] #cats .cat { transition: scale 0.5s cubic-bezier(0.2, 2.2, 0.4, 1), border-radius 0.6s cubic-bezier(0.2, 2, 0.4, 1); }
+[data-theme="sea"] #cats .cat:hover { border-radius: 46% 54% 52% 48% / 54% 46% 54% 46%; }
+
+/* ===== 名前ボタン =====
+   ふだんの揺れと押したときの動きは中の .staff-body だけに付け、ボタン自体（押せる範囲）は動かさない */
+
+/* オーロラ：星。押すと流れ星になって飛ぶ */
+[data-theme="aurora"] .staff-list { gap: 12px 16px; }
+[data-theme="aurora"] .staff-body { padding: 14px 0 6px; animation: t-float 3s calc(var(--i) * -0.7s) ease-in-out infinite alternate; }
+[data-theme="aurora"] .staff-art { width: 132px; height: 132px; filter: drop-shadow(0 0 18px var(--c)); }
+[data-theme="aurora"] .staff-body::before { /* 星の周りを回る光 */
+  content: ""; position: absolute; left: 50%; top: 80px; width: 200px; height: 200px; margin: -100px; border-radius: 50%;
+  background: conic-gradient(transparent 0 55%, var(--c) 92%, #FFFFFF 98%, transparent);
+  -webkit-mask: radial-gradient(closest-side, transparent 93%, #000 94%); mask: radial-gradient(closest-side, transparent 93%, #000 94%);
+  scale: 1 0.42; rotate: -14deg; animation: t-orbit 3.2s calc(var(--i) * -0.8s) linear infinite;
+}
+[data-theme="aurora"] .staff-name { position: relative; margin-top: 6px; font-size: clamp(20px, calc(200px / var(--len)), 34px); text-shadow: 0 2px 14px #04100F, 0 0 20px var(--c); }
+[data-theme="aurora"] .picked .staff-body { animation: t-shoot 0.38s cubic-bezier(0.6, 0, 0.9, 0.5) both; }
+
+/* のれん：赤ちょうちん。押すと灯りがつく */
+[data-theme="noren"] .staff-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 6px; }
+[data-theme="noren"] .staff-body { height: 230px; justify-content: center; transform-origin: 50% 0; animation: t-lantern 2.6s calc(var(--i) * -0.9s) ease-in-out infinite alternate; }
+[data-theme="noren"] .staff-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 16px rgba(255, 110, 40, 0.75)); }
+[data-theme="noren"] .staff-name { position: relative; max-height: 140px; margin-bottom: 18px; writing-mode: vertical-rl; color: #FFFFFF; font-size: clamp(17px, calc(130px / var(--len)), 46px); text-shadow: 0 0 6px #7D0D08, 0 0 6px #7D0D08; }
+[data-theme="noren"] .staff::after { display: none; } /* 木札用の四角い光は、ちょうちんには出さない */
+[data-theme="noren"] .picked .staff-body { animation: t-light 0.38s both; }
+
+/* 畑：ほうれん草と立て札。押すと土から抜ける */
+[data-theme="field"] .staff-list { gap: 18px 20px; }
+[data-theme="field"] .staff::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 44px; border-radius: 50%; background: radial-gradient(closest-side, #8A4B2A 80%, #6F3819); }
+[data-theme="field"] .staff-body { height: 196px; justify-content: flex-end; padding-bottom: 12px; transform-origin: 50% 90%; animation: t-leaf 2.2s calc(var(--i) * -0.6s) ease-in-out infinite alternate; }
+[data-theme="field"] .staff-art { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 166px; }
+[data-theme="field"] .staff-name { position: relative; min-width: 62%; padding: 6px 14px; border: 4px solid #FFFFFF; border-radius: 12px; background: var(--c); color: #FFFFFF; font-size: clamp(18px, calc(170px / var(--len)), 30px); box-shadow: 0 5px 0 rgba(50, 25, 5, 0.45); }
+[data-theme="field"] .picked .staff-body { animation: t-pull 0.38s both; }
+
+/* 色ブロック：1人1色のタイル。押すとその色が広がる */
+[data-theme="blocks"] .staff-list { flex: 1; grid-auto-rows: minmax(150px, 1fr); gap: 0; margin-top: 8px; }
+[data-theme="blocks"] .staff { overflow: hidden; border-radius: 0; background: var(--c); text-align: left; animation: t-tile 0.45s calc(var(--i) * 0.05s) cubic-bezier(0.7, 0, 0.15, 1) backwards; }
+[data-theme="blocks"] .staff:focus-visible { outline-offset: -8px; }
+[data-theme="blocks"] .staff-art { display: none; }
+[data-theme="blocks"] .staff-body { position: static; height: 100%; padding: 18px 26px; align-items: flex-start; justify-content: flex-end; }
+[data-theme="blocks"] .staff-initial { display: block; position: absolute; right: -14px; top: -24px; width: auto; height: auto; background: none; color: #111111; font: 400 clamp(130px, 16vw, 210px)/1.1 var(--big); transition: transform 0.4s cubic-bezier(0.2, 1.8, 0.4, 1); }
+[data-theme="blocks"] .staff:hover .staff-initial { transform: scale(1.1) rotate(-7deg); }
+[data-theme="blocks"] .staff-name { position: relative; padding: 4px 14px; background: #FFFFFF; color: #111111; font: 400 clamp(18px, calc(200px / var(--len)), 32px)/1.3 var(--big); }
+[data-theme="blocks"] .picked { overflow: visible; animation: t-flood 0.38s cubic-bezier(0.5, 0, 0.7, 1) both; }
+[data-theme="blocks"] .picked .staff-body { animation: none; }
+
+/* 海：名前入りの魚。押すと跳ねて水しぶきが上がる */
+[data-theme="sea"] .staff-list { gap: 26px 14px; padding-top: 26px; }
+[data-theme="sea"] .staff-body { height: 150px; justify-content: center; animation: t-fishy 2.8s calc(var(--i) * -0.8s) ease-in-out infinite alternate; }
+[data-theme="sea"] .staff-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 10px rgba(3, 30, 70, 0.4)); }
+[data-theme="sea"] .staff:nth-child(even) .staff-art { transform: scaleX(-1); }
+[data-theme="sea"] .staff-name { position: relative; max-width: 56%; color: #FFFFFF; font-size: clamp(17px, calc(130px / var(--len)), 42px); text-shadow: 0 2px 5px rgba(3, 20, 60, 0.6); }
+[data-theme="sea"] .staff::after { /* しぶき */
+  content: ""; position: absolute; left: 50%; top: 55%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; opacity: 0; color: #FFFFFF; background: currentColor;
+  box-shadow: -90px -40px 0 2px, -58px -84px 0 -1px, -20px -104px 0 3px, 24px -98px 0, 62px -80px 0 3px, 94px -36px 0 -1px;
+}
+[data-theme="sea"] .picked::after { animation: t-splash 0.38s ease-out both; }
+[data-theme="sea"] .picked .staff-body { animation: t-jump 0.38s both; }
+
+/* 4人以下なら、空いた所を使って絵を大きくする */
+@media (min-width: 861px) and (min-height: 760px) {
+  [data-theme="aurora"] .staff-list:not(:has(> :nth-child(5))) .staff-art { width: 190px; height: min(190px, 50vh - 193px); }
+  [data-theme="aurora"] .staff-list:not(:has(> :nth-child(5))) .staff-body::before { top: 110px; width: 270px; height: 270px; margin: -135px; }
+  [data-theme="noren"] .staff-list:not(:has(> :nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-theme="noren"] .staff-list:not(:has(> :nth-child(5))) .staff-body { height: min(256px, 40vh - 98px); } /* 低い画面でも、下のボタンまで1画面に収める */
+  [data-theme="field"] .staff-list:not(:has(> :nth-child(5))) .staff-body { height: min(262px, 50vh - 130px); }
+  [data-theme="field"] .staff-list:not(:has(> :nth-child(5))) .staff-art { height: min(232px, 50vh - 160px); }
+  [data-theme="sea"] .staff-list:not(:has(> :nth-child(5))) { padding-top: 50px; gap: 60px 14px; }
+  [data-theme="sea"] .staff-list:not(:has(> :nth-child(5))) .staff-body { height: 170px; }
+}
+
 /* ===== 1カラム（タブレット縦・スマホ） ===== */
 @media (max-width: 860px) {
   [data-theme] .page { padding: 16px 20px 28px; }
@@ -407,6 +554,13 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   [data-theme="noren"] .header { right: 14px; }
   [data-theme="noren"] .card-check { padding: 0; }
   [data-theme="noren"] #cats { gap: 10px; }
+  [data-theme="noren"] .staff-list { gap: 6px; }
+  [data-theme="noren"] .staff-body { height: 160px; }
+  [data-theme="noren"] .staff-name { max-height: 96px; margin-bottom: 12px; font-size: clamp(14px, calc(90px / var(--len)), 32px); }
+  [data-theme="field"] .staff-body { height: 150px; }
+  [data-theme="field"] .staff-art { height: 120px; }
+  [data-theme="sea"] .staff-body { height: 104px; }
+  [data-theme="sea"] .staff-name { font-size: clamp(14px, calc(90px / var(--len)), 28px); }
   [data-theme="noren"] #cats .cat-sub { display: none; }
   [data-theme="noren"] .cat-title { grid-column: 1 / -1; font-size: 32px; }
   [data-theme="noren"] .cat-icon { width: 50px; height: 50px; padding: 10px; }
@@ -416,8 +570,8 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   [data-theme="blocks"] .page { padding: 0; }
   [data-theme="blocks"] #cats { grid-auto-rows: minmax(150px, 1fr); }
   [data-theme="blocks"] #cats .cat { padding: 14px; }
-  [data-theme="blocks"] #step-input { padding: 0 20px 24px; }
-  [data-theme="blocks"] :is(.step-choose > .row-between, .cat-step > .muted) { padding: 0 20px; }
+  [data-theme="blocks"] :is(.big-label, .step-choose > .row-between, .cat-step > .muted) { padding: 0 20px; }
+  [data-theme="blocks"] .tour-btn { margin: 0 20px 24px; }
   [data-theme="blocks"] .detail-panel { padding: 20px 20px 0; }
   [data-theme="blocks"] .detail-actions { margin: auto -20px 0; }
   [data-theme="blocks"] .submit-btn { font-size: 20px; }
@@ -425,6 +579,16 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 }
 
 /* ===== 動き ===== */
+@keyframes t-float { from { translate: 0 -4px; rotate: -2deg; } to { translate: 0 5px; rotate: 2deg; } }
+@keyframes t-orbit { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes t-shoot { 25% { transform: translate(-14px, 16px) scale(1.12) rotate(-12deg); opacity: 1; } to { transform: translate(60vw, -70vh) scale(0.5) rotate(200deg); opacity: 0.6; } }
+@keyframes t-lantern { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes t-light { 25% { filter: brightness(0.6); transform: none; } 45%, to { filter: brightness(1.45) drop-shadow(0 0 60px #FFB347) drop-shadow(0 0 30px #FF7A2A); transform: scale(1.14); } }
+@keyframes t-pull { 30% { transform: translateY(8px) scale(1.12, 0.86); } 70% { transform: translateY(-96px) scale(0.94, 1.12) rotate(6deg); } to { transform: translateY(-80px) rotate(-5deg); } }
+@keyframes t-flood { from { box-shadow: 0 0 0 0 var(--c); } to { box-shadow: 0 0 0 160vmax var(--c); } }
+@keyframes t-fishy { from { translate: -7px 4px; rotate: -3deg; } to { translate: 7px -5px; rotate: 3deg; } }
+@keyframes t-splash { 30% { opacity: 1; transform: scale(0.3); } to { opacity: 0.2; transform: scale(1.5); } }
+@keyframes t-jump { 25% { transform: translateY(14px) scale(1.08, 0.86); } 70% { transform: translateY(-74px) rotate(22deg) scale(1.12); } to { transform: translateY(-50px) rotate(-10deg) scale(1.08); } }
 .t-drift { animation: t-drift 14s ease-in-out infinite alternate; }
 .t-drift2 { animation: t-drift 19s ease-in-out infinite alternate-reverse; }
 .t-spin { transform-box: fill-box; transform-origin: center; animation: t-spin 60s linear infinite; }
@@ -470,7 +634,14 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 @keyframes t-weed { from { transform: skewX(-7deg); } to { transform: skewX(7deg); } }
 @keyframes t-bubble { from { transform: translateY(120px); } to { transform: translateY(-560px); } }
 @keyframes t-whale { from { transform: translateY(420px) rotate(-14deg); } }
+@keyframes t-spark { from { transform: translateY(0) scale(1.4); } to { transform: translateY(-56px) scale(0); } }
+@keyframes t-tap-ring { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes t-shine { from { transform: translateX(-100%); } 60%, to { transform: translateX(100%); } }
+@keyframes t-shiny { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@keyframes t-glow { from { box-shadow: 0 0 10px var(--c); } to { box-shadow: 0 0 34px var(--c), 0 0 4px #FFFFFF; } }
+@keyframes t-flicker { 0%, 100% { box-shadow: inset 0 -5px 0 rgba(70, 0, 0, 0.35), 0 0 16px #FF7A2A; } 40% { box-shadow: inset 0 -5px 0 rgba(70, 0, 0, 0.35), 0 0 30px #FFB347; } 70% { box-shadow: inset 0 -5px 0 rgba(70, 0, 0, 0.35), 0 0 10px #FF5A1A; } }
+@keyframes t-stripe { to { background-position: 40px 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-theme] :is(.theme-bg, .theme-top, .page) *, [data-theme] .page *::before { animation: none !important; transition: none !important; }
+  [data-theme] :is(.theme-bg, .theme-top, .page) *, [data-theme] .page *::before, [data-theme] .page *::after { animation: none !important; transition: none !important; }
 }

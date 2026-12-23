@@ -387,10 +387,40 @@ function renderDetail() {
 }
 
 // 報告画面の名前ボタン（社員番号は中で使うだけで、画面には出さない）
+// 絵は themes.js の #staff-art、形と動きは CSS で見た目ごとに変える
+const staffColors = ['orange', 'blue', 'green', 'pink', 'purple', 'gray'];
+const PICK_MS = 380; // 押したときの動きを見せる時間（style.css と themes.css の staff-〜 の長さに合わせる）
+
 function renderStaff() {
-  $('staff-list').replaceChildren(...members.map((m) => {
-    const b = el('button', 'cat', m.name);
-    b.addEventListener('click', () => { state.num = m.no; render(); $('cats').firstElementChild.focus(); });
+  const list = $('staff-list');
+  list.replaceChildren(...members.map((m, i) => {
+    const b = el('button', 'cat staff');
+    b.dataset.color = staffColors[i % staffColors.length];
+    b.style.setProperty('--i', i);
+    b.style.setProperty('--len', m.name.length); // 長い名前は字を小さくする
+    const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    art.setAttribute('class', 'staff-art');
+    art.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#staff-art');
+    art.append(use);
+    const initial = el('span', 'staff-initial', [...m.name][0]);
+    initial.setAttribute('aria-hidden', 'true');
+    const body = el('span', 'staff-body');
+    body.append(art, initial, el('span', 'staff-name', m.name));
+    b.append(body);
+    b.addEventListener('click', () => {
+      if (list.classList.contains('picking')) return; // 動いている間に別の人を押しても、最初の人のまま
+      list.classList.add('picking');
+      b.classList.add('picked');
+      setTimeout(() => {
+        list.classList.remove('picking');
+        b.classList.remove('picked');
+        state.num = m.no;
+        render();
+        if (!settingsOpen()) $('cats').firstElementChild.focus();
+      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : PICK_MS);
+    });
     return b;
   }));
 }

@@ -14,11 +14,19 @@ const RAYS = Array.from({ length: 14 }, (_, i) => {
 
 const CURTAIN = 'M-160-40H1340V330C1230 410 1130 260 990 300S800 420 640 330 430 190 290 280 40 390-160 270Z';
 
+// 名前ボタンの絵（<symbol> の中身）。var(--c) は1人ずつ違う色
+const STAR = Array.from({ length: 10 }, (_, i) => {
+  const r = i % 2 ? 27 : 54;
+  const a = i * Math.PI / 5 - Math.PI / 2;
+  return (i ? 'L' : 'M') + (60 + r * Math.cos(a)).toFixed(1) + ' ' + (62 + r * Math.sin(a)).toFixed(1);
+}).join('') + 'Z';
+
 const themes = {
   standard: { name: '標準' },
   aurora: {
     name: '夜のオーロラ',
     font: 'Zen+Kaku+Gothic+New:wght@500;700;900',
+    staff: ['0 0 120 120', `<path d="${STAR}" style="fill:var(--c);stroke:var(--c)" stroke-width="12" stroke-linejoin="round"/><path d="M60 14L47 44 18 48" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g fill="#06201a"><circle cx="49" cy="62" r="5"/><circle cx="71" cy="62" r="5"/></g><path d="M52 74q8 8 16 0" fill="none" stroke="#06201a" stroke-width="4" stroke-linecap="round"/>`],
     bg: BG('xMidYMid', `<defs>
 <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400"><stop offset="0" stop-color="#1f8f7a" stop-opacity="0"/><stop offset=".55" stop-color="#35d59b" stop-opacity=".5"/><stop offset="1" stop-color="#c9ffd9" stop-opacity=".85"/></linearGradient>
 <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="1010" y2="290"><stop offset="0" stop-color="#ff7d3a" stop-opacity="0"/><stop offset=".5" stop-color="#ff6a2a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb072" stop-opacity=".95"/></linearGradient>
@@ -33,6 +41,7 @@ const themes = {
   noren: {
     name: '居酒屋ののれん',
     font: 'Shippori+Mincho+B1:wght@700;800',
+    staff: ['0 0 130 220', `<path d="M65 0V20" stroke="#25100b" stroke-width="5"/><rect x="36" y="16" width="58" height="16" rx="4" fill="#1a0d08"/><path d="M36 32H94C140 60 140 142 94 170H36C-10 142-10 60 36 32Z" fill="#d9261c"/><path d="M52 32H78C98 70 98 132 78 170H52C32 132 32 70 52 32Z" fill="#ff6a3a" opacity=".75"/><path d="M20 48H110M8 68H122M3 90H127M3 112H127M8 134H122M20 154H110" fill="none" stroke="#7d0d08" stroke-opacity=".55" stroke-width="2.5"/><rect x="36" y="170" width="58" height="14" rx="4" fill="#1a0d08"/><path d="M65 184V194M57 194H73L77 218H53Z" style="fill:var(--c);stroke:var(--c)" stroke-width="3"/>`],
     bg: BG('xMidYMid', `<defs><radialGradient id="lit" cx=".82" cy=".22" r=".85"><stop offset="0" stop-color="#ff9a3d" stop-opacity=".55"/><stop offset=".5" stop-color="#b8431c" stop-opacity=".22"/><stop offset="1" stop-color="#1c0b08" stop-opacity=".5"/></radialGradient>
 <pattern id="lat" width="118" height="820" patternUnits="userSpaceOnUse"><rect width="118" height="820" fill="#4b2418"/><rect width="7" height="820" fill="#25100b"/><rect x="7" width="4" height="820" fill="#6b3825"/><path d="M40 0q14 200 0 420t8 400M78 0q-10 260 4 480t-6 340" fill="none" stroke="#3a1a11" stroke-width="2"/></pattern></defs>
 <rect width="1180" height="820" fill="url(#lat)"/><rect width="1180" height="820" fill="url(#lit)"/><rect y="786" width="1180" height="34" fill="#22100b"/><rect y="786" width="1180" height="5" fill="#8a4d30"/>`),
@@ -42,6 +51,7 @@ const themes = {
   field: {
     name: 'ほうれん草ばたけ',
     font: 'Zen+Maru+Gothic:wght@700;900',
+    staff: ['-160 -215 320 220', `<use href="#plant"/><g fill="#fff"><circle cx="-20" cy="-104" r="17"/><circle cx="20" cy="-104" r="17"/></g><g fill="#16361f"><circle cx="-17" cy="-102" r="9"/><circle cx="17" cy="-102" r="9"/></g><path d="M-15-76q15 17 30 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M0-196C-14-222-46-214-40-190-36-172-12-180 0-196 14-222 46-214 40-190 36-172 12-180 0-196Z" style="fill:var(--c)" stroke="#fff" stroke-width="4"/>`],
     bg: BG('xMidYMax', `<defs>
 <g id="leaf"><path d="M0 0C-5-34-46-44-50-92-53-138-24-176 0-206 24-176 53-138 50-92 46-44 5-34 0 0Z" fill="#2f9e44"/><path d="M0 0C5-34 46-44 50-92 53-138 24-176 0-206Z" fill="#1f7f38"/><path d="M0 0V-176M0-62L-30-92M0-62L30-92M0-106L-30-138M0-106L30-138" fill="none" stroke="#a8e39a" stroke-width="5" stroke-linecap="round"/></g>
 <g id="plant"><use href="#leaf" transform="rotate(-62) scale(.72)"/><use href="#leaf" transform="rotate(62) scale(.72)"/><use href="#leaf" transform="rotate(-32) scale(.9)"/><use href="#leaf" transform="rotate(32) scale(.9)"/><use href="#leaf"/></g></defs>
@@ -59,6 +69,7 @@ const themes = {
   sea: {
     name: '夕焼けの海',
     font: 'M+PLUS+Rounded+1c:wght@700;800',
+    staff: ['0 0 240 140', `<path d="M186 70L236 24C226 56 226 84 236 116Z" style="fill:var(--c)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M78 24C96 2 136 2 150 26ZM92 118C104 136 130 136 138 116Z" style="fill:var(--c)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M6 72C30 8 150-6 200 70 150 146 30 134 6 72Z" style="fill:var(--c)" stroke="#fff" stroke-width="5"/><path d="M50 36C84 18 124 20 150 36" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/><circle cx="38" cy="60" r="11" fill="#fff"/><circle cx="36" cy="61" r="6" fill="#06122e"/><path d="M18 84q10 8 20 2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`],
     bg: BG('xMidYMin', `<defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3a0"/><stop offset="1" stop-color="#ffe3b0"/></linearGradient>
 <linearGradient id="deep" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="820"><stop offset="0" stop-color="#25c3d6"/><stop offset=".4" stop-color="#0d8bc4"/><stop offset="1" stop-color="#063a7c"/></linearGradient>
@@ -92,6 +103,7 @@ function applyTheme(id) {
   $('theme-bg').innerHTML = t.bg || '';
   $('theme-top').innerHTML = t.top || '';
   $('done-art').innerHTML = t.done || '';
+  $('theme-defs').innerHTML = t.staff ? '<symbol id="staff-art" viewBox="' + t.staff[0] + '">' + t.staff[1] + '</symbol>' : '';
   // 書体は選んだ見た目の分だけ読み込む（つながらないときは端末の書体で出る）
   if (t.font && !$('font-' + id)) {
     const link = el('link');
@@ -127,3 +139,32 @@ $('theme-list').append(...Object.entries(themes).map(([id, t]) => {
   return label;
 }));
 applyTheme(savedTheme);
+
+// 押した所から火花と波紋が出て、カードの上ではカーソルを光が追う（React Bits の ClickSpark・SpotlightCard を真似た。形と色は themes.css）
+const tapLayer = document.body.appendChild(el('div', 'tap-fx'));
+tapLayer.setAttribute('aria-hidden', 'true');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest('.page button');
+  if (!document.body.dataset.theme || !btn || btn.disabled || calm.matches) return;
+  const burst = el('div', 'tap-burst');
+  burst.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`;
+  const c = getComputedStyle(btn).getPropertyValue('--c');
+  if (c) burst.style.setProperty('--c', c);
+  burst.append(el('i', 'tap-ring'), ...Array.from({ length: 10 }, (_, i) => {
+    const s = el('i');
+    s.style.setProperty('--a', i * 36 + 'deg');
+    return s;
+  }));
+  tapLayer.append(burst);
+  setTimeout(() => burst.remove(), 900);
+});
+document.addEventListener('pointermove', (e) => {
+  const card = e.target.closest?.('[data-theme] :is(.cat, .detail-panel)');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', e.clientX - r.left + 'px');
+  card.style.setProperty('--my', e.clientY - r.top + 'px');
+  card.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+  card.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+});
