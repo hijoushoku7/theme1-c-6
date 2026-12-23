@@ -347,6 +347,20 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .step-center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; text-align: center; }
 .big-label { font-size: 20px; font-weight: 500; }
 .staff-list { flex: none; width: 100%; }
+.theme-defs { position: absolute; width: 0; height: 0; }
+.staff-art { display: none; } /* themes.css の見た目でだけ使う */
+.cat.staff { border-color: var(--border); background: var(--bg); animation: staff-in 0.45s calc(var(--i) * 0.04s) cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.staff-body { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; }
+.staff-initial {
+  width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 36px;
+  display: flex; align-items: center; justify-content: center;
+}
+.staff-name { max-width: 100%; overflow-wrap: anywhere; }
+.staff.picked .staff-body { animation: staff-bounce 0.38s both; }
+.staff-list.picking .staff:not(.picked) { opacity: 0.35; transition: opacity 0.15s; }
+@keyframes staff-in { from { opacity: 0; transform: scale(0.6); } }
+@keyframes staff-bounce { 30% { transform: scale(0.82, 0.9); } 65% { transform: scale(1.22) rotate(-4deg); } 100% { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .staff, .staff .staff-body { animation: none; } }
 .error { font-size: 16px; font-weight: 700; color: #B3261E; }
 
 /* ② 報告事項 */
