@@ -24,6 +24,12 @@ const defaultCategories = [
 ];
 const MAX_CATEGORIES = 8;
 
+// 入力欄の上に出す「よく使う言葉」のボタン（項目の id ごと）
+const quickPicks = {
+  stock: ['鶏肉', 'ビール', 'おしぼり', 'タレ', 'ご飯'],
+  other: ['お客様の忘れ物', '機械の調子が悪い', '予約の電話', 'お客様からの声']
+};
+
 function load(key, valid, fallback) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
@@ -114,7 +120,7 @@ function report(cat, detail, orderCustomer = '') {
   const d = new Date();
   const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const text = (detail || '').trim();
-  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, memo: $('memo').value.trim(), time, confirmed: false });
+  state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, time, confirmed: false });
   $('done-text').textContent = m.name + 'さん ・ ' + (orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name);
   state.reports[0].at = d.getTime();
   state.done = true;
@@ -127,7 +133,6 @@ function report(cat, detail, orderCustomer = '') {
 function resetInput() {
   state.num = '';
   state.detailCat = '';
-  $('memo').value = '';
   $('detail-input').value = '';
 }
 
@@ -167,17 +172,26 @@ function renderReports() {
   list.replaceChildren();
   if (state.reports.length === 0) list.append(el('p', 'muted', 'まだ報告はありません'));
   state.reports.forEach((r, index) => {
+    const unread = r.at > seenAt;
+    // 未読から既読に変わる所（一覧は新しい順）に、区切り線を1本だけ入れる
+    if (!unread && (index === 0 || state.reports[index - 1].at > seenAt)) {
+      const d = new Date(seenAt);
+      const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      list.append(el('p', 'seen-line', 'ここから下は店長が見ました（' + dayLabel(dayOf(seenAt)) + ' ' + time + '）'));
+    }
     const day = dayOf(r.at);
     if (index === 0 || dayOf(state.reports[index - 1].at) !== day) list.append(el('h3', 'report-day', dayLabel(day)));
     const [tagBg, tagFg] = (palettes[r.color] || palettes.gray).tag;
     const row = el('div', 'report');
-    row.append(el('div', 'avatar', r.name.charAt(0)));
+    const avatar = el('div', unread ? 'avatar unread' : 'avatar', r.name.charAt(0));
+    if (unread) avatar.title = '店長がまだ見ていない報告';
+    row.append(avatar);
     const bubble = el('div', 'bubble');
     const head = el('div', 'bubble-head');
     const tag = el('span', 'tag', r.category);
     tag.style.background = tagBg;
     tag.style.color = tagFg;
-    head.append(el('span', 'report-name', r.name), tag, el('span', 'report-status', r.confirmed ? '確認済み' : '未確認'), el('span', 'report-time', r.time));
+    head.append(el('span', 'report-name', r.name), tag, el('span', 'report-status', r.confirmed ? '対応済み' : '未対応'), el('span', 'report-time', r.time));
     bubble.append(head);
     if (r.orderCustomer) {
       const p = el('p', 'report-line');
@@ -191,12 +205,11 @@ function renderReports() {
       p.append(label, el('span', 'detail-text', r.detail));
       bubble.append(p);
     }
-    if (r.memo) bubble.append(el('p', 'report-line', r.memo));
     const actions = el('div', 'report-actions');
-    const confirmButton = el('button', 'report-confirm-btn', r.confirmed ? '確認済み' : '確認する');
+    const confirmButton = el('button', 'report-confirm-btn', r.confirmed ? '対応済み' : '対応済みにする');
     confirmButton.type = 'button';
     confirmButton.disabled = !!r.confirmed;
-    confirmButton.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を確認済みにする');
+    confirmButton.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を対応済みにする');
     confirmButton.addEventListener('click', () => {
       r.confirmed = true;
       renderReports();
@@ -226,6 +239,29 @@ function renderUnreported() {
   $('all-reported').hidden = unreported.length > 0;
 }
 
+// コース変更の入力欄（時刻・お客様・変更前・変更後）
+const courseInputs = ['course-time', 'course-customer', 'course-from', 'course-to'].map($);
+
+function readCourse() {
+  const [time, customer, from, to] = courseInputs.map((x) => x.value.trim());
+  return {
+    customer: time && customer ? time + ' ' + customer : customer, // 例: 18:00 山田様
+    change: from && to ? from + '→' + to : '',
+    empty: [$('course-customer'), $('course-from'), $('course-to')].find((x) => !x.value.trim()) // 最初の空欄（時刻は空でもよい）
+  };
+}
+// 報告する前に、店長にどう見えるかを出す
+function renderCoursePreview() {
+  const { customer, change, empty } = readCourse();
+  $('course-preview').hidden = !!empty;
+  $('course-preview').textContent = 'こう届く：' + customer + ' ' + change;
+}
+function clearCourse() {
+  for (const x of courseInputs) x.value = '';
+  $('course-error').hidden = true;
+  renderCoursePreview();
+}
+
 // 報告画面の項目ボタン（いちばん上の項目は目立つボタン）
 function renderCats() {
   $('cats').replaceChildren(...categories.map((c, i) => {
@@ -234,14 +270,62 @@ function renderCats() {
       if (c.detail) {
         state.detailCat = c.id;
         $('detail-input').value = '';
-        $('course-customer').value = '';
-        $('course-change').value = '';
-        $('course-error').hidden = true;
+        clearCourse();
         render();
-        (c.id === 'course' ? $('course-customer') : $('detail-input')).focus();
+        // ボタンで選べる項目は、キーボードが出てボタンが隠れないように入力欄を選ばない
+        (c.id === 'course' ? $('course-customer') : $('quick-picks').firstElementChild || $('detail-input')).focus();
       } else {
         report(c);
       }
+    });
+    return b;
+  }));
+}
+
+// 「鶏肉、ビール」のような入力を、品名の一覧に分ける
+function splitItems(text) {
+  return text.split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
+}
+
+// 「その他」：押すと「お客様の忘れ物：」のような書き出しが入り、続きを書く
+function renderStarters(c) {
+  const input = $('detail-input');
+  const current = quickPicks[c.id].find((word) => input.value.startsWith(word + '：'));
+  $('quick-picks').hidden = false;
+  $('quick-picks').replaceChildren(...quickPicks[c.id].map((word) => {
+    const b = el('button', 'pick', word);
+    b.type = 'button';
+    b.style.borderColor = palettes[c.color].border;
+    b.style.color = palettes[c.color].fg;
+    b.style.background = '#FFFFFF';
+    b.addEventListener('click', () => {
+      const rest = current ? input.value.slice(current.length + 1) : input.value; // もう書いた内容は残す
+      input.value = word + '：' + rest;
+      renderDetail();
+      input.focus();
+    });
+    return b;
+  }));
+}
+
+// ボタンを押すと入力欄に足し、もう一度押すと消す（選んだ状態は入力欄の文字から決める）
+function renderQuickPicks(c) {
+  if (c.id === 'other') return renderStarters(c);
+  const picks = quickPicks[c.id] || [];
+  const items = splitItems($('detail-input').value);
+  $('quick-picks').hidden = picks.length === 0;
+  $('quick-picks').replaceChildren(...picks.map((word, i) => {
+    const on = items.includes(word);
+    const b = el('button', 'pick', word);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', on);
+    b.style.borderColor = palettes[c.color].border;
+    b.style.color = on ? '#FFFFFF' : palettes[c.color].fg;
+    b.style.background = on ? palettes[c.color].accent : '#FFFFFF';
+    b.addEventListener('click', () => {
+      $('detail-input').value = (on ? items.filter((s) => s !== word) : [...items, word]).join('、');
+      renderDetail();
+      $('quick-picks').children[i].focus(); // 作り直したボタンにフォーカスを戻す
     });
     return b;
   }));
@@ -262,6 +346,7 @@ function renderDetail() {
   input.hidden = isCourse;
   $('course-fields').hidden = !isCourse;
   input.placeholder = t.placeholder;
+  renderQuickPicks(c);
   input.style.borderColor = dc.border;
   input.style.outlineColor = dc.accent;
   const btn = $('detail-submit');
@@ -274,7 +359,7 @@ function renderDetail() {
 function renderStaff() {
   $('staff-list').replaceChildren(...members.map((m) => {
     const b = el('button', 'cat', m.name);
-    b.addEventListener('click', () => { state.num = m.no; render(); $('memo').focus(); });
+    b.addEventListener('click', () => { state.num = m.no; render(); $('cats').firstElementChild.focus(); });
     return b;
   }));
 }
@@ -291,9 +376,110 @@ function render() {
   renderDetail();
   renderUnreported();
   renderReports();
+  renderToday();
 }
 
-/* ===== 設定パネル ===== */
+/* ===== 店長画面 ===== */
+
+// --- 暗証番号（本物の鍵ではなく、まちがって設定をさわらないためのもの） ---
+// 店長が最後に店長画面を開いた時刻。これより前の報告は既読とする
+let seenAt = load('horenso-seen', Number.isFinite, () => 0);
+
+const PIN_LENGTH = 4;
+const BOSS_IDLE_MS = 3 * 60 * 1000;
+let pin = load('horenso-pin', (v) => /^\d{4}$/.test(v), () => ''); // 空ならまだ決めていない
+let typedPin = '';
+let bossTimer = null;
+
+function bossLocked() {
+  return $('settings').classList.contains('locked');
+}
+function lockBoss() {
+  $('settings').classList.add('locked');
+  typedPin = '';
+  $('pin-error').hidden = true;
+  renderPin();
+}
+function unlockBoss() {
+  $('settings').classList.remove('locked');
+  seenAt = Date.now();
+  save('horenso-seen', seenAt);
+  render();
+  selectTab($('tab-today'));
+  $('tab-today').focus();
+}
+function renderPin() {
+  $('pin-message').textContent = pin ? '暗証番号を入れてください' : '新しい暗証番号（4けた）を決めてください';
+  // 決めるときは打った数字を見せ、入れるときは●で隠す
+  $('pin-dots').textContent = (pin ? '●'.repeat(typedPin.length) : typedPin).padEnd(PIN_LENGTH, '○');
+}
+function typePin(key) {
+  $('pin-error').hidden = true;
+  if (key === '⌫') typedPin = typedPin.slice(0, -1);
+  else typedPin += key;
+  if (typedPin.length < PIN_LENGTH) return renderPin();
+  if (!pin) {
+    pin = typedPin;
+    save('horenso-pin', pin);
+  }
+  if (typedPin === pin) return unlockBoss();
+  typedPin = '';
+  $('pin-error').hidden = false;
+  renderPin();
+}
+$('pin-keys').append(...['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map((key) => {
+  const b = el('button', 'pin-key', key);
+  b.type = 'button';
+  if (key === '⌫') b.setAttribute('aria-label', '1文字消す');
+  b.addEventListener('click', () => typePin(key));
+  return b;
+}));
+$('pin-change').addEventListener('click', () => {
+  pin = ''; // 新しい番号を決めるまでは、保存してある前の番号が残る
+  lockBoss();
+  $('pin-keys').firstElementChild.focus();
+});
+
+// 開いたまま離れても、3分さわらなければ閉じる
+function restartBossTimer() {
+  clearTimeout(bossTimer);
+  if (settingsOpen()) bossTimer = setTimeout(closeSettings, BOSS_IDLE_MS);
+}
+for (const type of ['pointerdown', 'keydown', 'input']) $('settings').addEventListener(type, restartBossTimer);
+
+// --- 今日のまとめ ---
+function renderToday() {
+  const today = todayReports();
+  $('today-date').textContent = dayLabel(dayOf(Date.now()));
+  $('today-counts').replaceChildren(...categories.map((c) => {
+    const box = el('div', 'today-count');
+    box.style.background = palettes[c.color].bg;
+    box.style.color = palettes[c.color].fg;
+    box.append(el('b', '', today.filter((r) => r.category === c.name).length), el('span', '', c.name));
+    return box;
+  }));
+  const names = unreportedMembers().map((m) => m.name);
+  $('today-unreported').replaceChildren(...(names.length ? names.map((n) => el('span', 'chip', n)) : [el('p', 'all-reported', '全員報告済みです')]));
+  // 「特になし」は確認しなくてよいので出さない。前の日の分も、対応するまで残す
+  const noDetail = categories.filter((c) => !c.detail).map((c) => c.name);
+  const open = state.reports.filter((r) => !r.confirmed && !noDetail.includes(r.category));
+  $('today-open').replaceChildren(...(open.length ? open.map((r) => {
+    const row = el('div', 'today-row');
+    const text = [r.orderCustomer, r.detail].filter(Boolean).join(' ');
+    const main = el('div', 'today-text');
+    main.append(el('b', '', r.category + (text ? '：' + text : '')), el('span', 'count', dayLabel(dayOf(r.at)) + ' ' + r.time + ' ' + r.name));
+    const b = el('button', 'today-ok', '対応済みにする');
+    b.type = 'button';
+    b.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を対応済みにする');
+    b.addEventListener('click', () => {
+      r.confirmed = true;
+      render();
+      ($('today-open').querySelector('button') || $('tab-today')).focus();
+    });
+    row.append(main, b);
+    return row;
+  }) : [el('p', 'all-reported', 'すべて対応済みです')]));
+}
 
 function showMsg(okId, errorId, text, isError) {
   $(okId).hidden = isError;
@@ -560,7 +746,7 @@ $('cat-reset').addEventListener('click', () => {
 });
 
 // --- タブ ---
-const tabs = [$('tab-members'), $('tab-cats')];
+const tabs = [$('tab-today'), $('tab-members'), $('tab-cats')];
 function selectTab(tab) {
   for (const t of tabs) {
     const on = t === tab;
@@ -588,7 +774,9 @@ function openSettings() {
   $('settings-backdrop').hidden = false;
   document.body.classList.add('sheet-open');
   $('settings-btn').setAttribute('aria-expanded', 'true');
-  $('settings-close').focus();
+  lockBoss();
+  restartBossTimer();
+  $('pin-keys').firstElementChild.focus();
 }
 function closeSettings() {
   if (!settingsOpen()) return;
@@ -596,6 +784,8 @@ function closeSettings() {
   $('settings-backdrop').hidden = true;
   document.body.classList.remove('sheet-open');
   $('settings-btn').setAttribute('aria-expanded', 'false');
+  clearTimeout(bossTimer);
+  pin = load('horenso-pin', (v) => /^\d{4}$/.test(v), () => pin); // 番号を変える途中で閉じたら、前の番号に戻す
   newMemberNo = '';
   catUndo = null;
   openPaletteId = '';
@@ -610,7 +800,9 @@ $('settings-close').addEventListener('click', closeSettings);
 $('settings-backdrop').addEventListener('click', closeSettings);
 document.addEventListener('keydown', (e) => {
   if (!settingsOpen()) return;
-  if (e.key === 'Escape' && openPaletteId) {
+  if (bossLocked() && /^\d$/.test(e.key)) typePin(e.key);
+  else if (bossLocked() && e.key === 'Backspace') typePin('⌫');
+  else if (e.key === 'Escape' && openPaletteId) {
     // 色のパレットが開いていたら、先にパレットだけ閉じる
     const id = openPaletteId;
     openPaletteId = '';
@@ -628,29 +820,45 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/* ===== 放置されたら最初の画面に戻す =====
+   名前を選んだまま離れると、次の人が前の人の名前で報告してしまうため */
+const IDLE_MS = 60 * 1000;
+let idleTimer = null;
+
+function restartIdleTimer() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (!state.num) return; // だれも選ばれていなければ何もしない
+    resetInput();
+    render();
+  }, IDLE_MS);
+}
+for (const type of ['pointerdown', 'keydown', 'input']) document.addEventListener(type, restartIdleTimer);
+
 /* ===== 報告画面 ===== */
 
 $('detail-input').addEventListener('input', renderDetail);
-$('course-customer').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
-$('course-change').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
+for (const x of courseInputs) {
+  x.addEventListener('input', () => {
+    if (!readCourse().empty) $('course-error').hidden = true;
+    renderCoursePreview();
+  });
+}
 $('clear-num').addEventListener('click', () => { resetInput(); render(); });
 $('detail-cancel').addEventListener('click', () => {
   state.detailCat = '';
   $('detail-input').value = '';
-  $('course-customer').value = '';
-  $('course-change').value = '';
-  $('course-error').hidden = true;
+  clearCourse();
   render();
 });
 $('detail-submit').addEventListener('click', () => {
   const c = currentCat();
   if (!c) return;
   if (c.id === 'course') {
-    const customer = $('course-customer').value.trim();
-    const change = $('course-change').value.trim();
-    if (!customer || !change) {
+    const { customer, change, empty } = readCourse();
+    if (empty) {
       $('course-error').hidden = false;
-      (!customer ? $('course-customer') : $('course-change')).focus();
+      empty.focus();
       return;
     }
     report(c, change, customer);
