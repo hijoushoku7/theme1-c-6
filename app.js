@@ -73,7 +73,10 @@ const state = {
   detailCat: '', // 入力中の項目の id
   done: false,
   showUnreported: false,
-  reports: [{ name: '西', category: '在庫', color: 'orange', label: 'ないもの', detail: '肉', memo: '', time: '15:02' }]
+  // 新しい順。at は報告した日時（ミリ秒）
+  reports: load('horenso-reports',
+    (v) => Array.isArray(v) && v.every((r) => r && typeof r.name === 'string' && typeof r.category === 'string' && Number.isFinite(r.at)),
+    () => [])
 };
 let timer = null;
 
@@ -119,6 +122,7 @@ function report(cat, detail, orderCustomer = '') {
   const text = (detail || '').trim();
   state.reports.unshift({ name: m.name, category: cat.name, color: cat.color, label: catText(cat).label, detail: text, orderCustomer, time, confirmed: false });
   $('done-text').textContent = m.name + 'さん ・ ' + (orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name);
+  state.reports[0].at = d.getTime();
   state.done = true;
   resetInput();
   startDoneCount();
@@ -132,8 +136,10 @@ function resetInput() {
 }
 
 function renderReports() {
+  save('horenso-reports', state.reports); // 追加・確認・削除のあとは必ずここを通る
   const list = $('reports');
   list.replaceChildren();
+  if (state.reports.length === 0) list.append(el('p', 'muted', 'まだ報告はありません'));
   state.reports.forEach((r, index) => {
     const [tagBg, tagFg] = (palettes[r.color] || palettes.gray).tag;
     const row = el('div', 'report');
