@@ -18,7 +18,7 @@ const defaultMembers = [
 // detail: true の項目は、中身を書いてから報告する
 const defaultCategories = [
   { id: 'none', name: '特になし', detail: false, color: 'gray' },
-  { id: 'stock', name: '在庫', detail: true, color: 'orange', label: 'ないもの', question: '在庫：何がなくなりましたか？', placeholder: '例: 鶏肉、ビール、おしぼり', button: '在庫切れを報告' },
+  { id: 'stock', name: '在庫', detail: true, color: 'orange', label: 'ないもの', question: '在庫：なくなった商品名だけでOK（個数は不要）', placeholder: '例: 鶏肉、ビール、おしぼり', button: '在庫切れを報告' },
   { id: 'course', name: 'コース変更', detail: true, color: 'blue', label: '変更内容', question: 'コース変更：どう変わりましたか？', placeholder: '例: 18時 山田様 梅→松コース', button: 'コース変更を報告' },
   { id: 'other', name: 'その他', detail: true, color: 'purple', label: '内容', question: 'その他：報告内容を入力してください', placeholder: '報告したい内容', button: '内容を報告' }
 ];
@@ -46,6 +46,11 @@ const members = load('horenso-members',
 const categories = load('horenso-categories',
   (v) => Array.isArray(v) && v.length > 0 && v.every((c) => c && typeof c.id === 'string' && typeof c.name === 'string' && c.name && typeof c.detail === 'boolean' && palettes[c.color]),
   () => defaultCategories.map((c) => ({ ...c })));
+
+// 前の文言のまま保存されている端末でも、在庫の見出しを新しい文言にする
+for (const c of categories) {
+  if (c.question === '在庫：何がなくなりましたか？') c.question = defaultCategories.find((d) => d.id === 'stock').question;
+}
 
 // 名前を変えた項目や新しい項目は、文言を名前から作る
 function catText(c) {
