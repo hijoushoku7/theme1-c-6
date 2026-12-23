@@ -258,6 +258,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 /* 在庫・コース変更の入力パネル（色は app.js で設定） */
 .detail-panel { flex: 1; border: 1px solid; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .detail-question { font-size: 20px; font-weight: 700; }
+.quick-picks { display: flex; flex-wrap: wrap; gap: 10px; }
+.pick { min-height: 48px; padding: 0 18px; border: 2px solid; border-radius: 999px; font-size: 18px; font-weight: 700; }
 .detail-input {
   height: 64px; border: 2px solid; border-radius: 14px; padding: 0 18px;
   font-size: 22px; font-weight: 500; background: #FFFFFF;

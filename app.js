@@ -24,6 +24,11 @@ const defaultCategories = [
 ];
 const MAX_CATEGORIES = 8;
 
+// 入力欄の上に出す「よく使う言葉」のボタン（項目の id ごと）
+const quickPicks = {
+  stock: ['鶏肉', 'ビール', 'おしぼり', 'タレ', 'ご飯']
+};
+
 function load(key, valid, fallback) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
@@ -182,10 +187,38 @@ function renderCats() {
         $('course-change').value = '';
         $('course-error').hidden = true;
         render();
-        (c.id === 'course' ? $('course-customer') : $('detail-input')).focus();
+        // ボタンで選べる項目は、キーボードが出てボタンが隠れないように入力欄を選ばない
+        (c.id === 'course' ? $('course-customer') : $('quick-picks').firstElementChild || $('detail-input')).focus();
       } else {
         report(c);
       }
+    });
+    return b;
+  }));
+}
+
+// 「鶏肉、ビール」のような入力を、品名の一覧に分ける
+function splitItems(text) {
+  return text.split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
+}
+
+// ボタンを押すと入力欄に足し、もう一度押すと消す（選んだ状態は入力欄の文字から決める）
+function renderQuickPicks(c) {
+  const picks = quickPicks[c.id] || [];
+  const items = splitItems($('detail-input').value);
+  $('quick-picks').hidden = picks.length === 0;
+  $('quick-picks').replaceChildren(...picks.map((word, i) => {
+    const on = items.includes(word);
+    const b = el('button', 'pick', word);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', on);
+    b.style.borderColor = palettes[c.color].border;
+    b.style.color = on ? '#FFFFFF' : palettes[c.color].fg;
+    b.style.background = on ? palettes[c.color].accent : '#FFFFFF';
+    b.addEventListener('click', () => {
+      $('detail-input').value = (on ? items.filter((s) => s !== word) : [...items, word]).join('、');
+      renderDetail();
+      $('quick-picks').children[i].focus(); // 作り直したボタンにフォーカスを戻す
     });
     return b;
   }));
@@ -206,6 +239,7 @@ function renderDetail() {
   input.hidden = isCourse;
   $('course-fields').hidden = !isCourse;
   input.placeholder = t.placeholder;
+  renderQuickPicks(c);
   input.style.borderColor = dc.border;
   input.style.outlineColor = dc.accent;
   const btn = $('detail-submit');
