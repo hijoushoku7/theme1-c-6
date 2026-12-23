@@ -24,14 +24,14 @@
     <section class="card">
       <div class="row-between">
         <button id="unreported-btn" class="unreported-btn">
-          未報告を確認
+          今日の未報告
           <span id="unreported-count" class="badge"></span>
         </button>
         <h2>確認事項</h2>
       </div>
 
       <div id="unreported" class="unreported" hidden>
-        <p class="unreported-title">まだ報告していない人</p>
+        <p class="unreported-title">今日まだ報告していない人</p>
         <div id="unreported-list" class="chips"></div>
         <p id="all-reported" class="all-reported" hidden>全員報告済みです</p>
       </div>
@@ -191,7 +191,7 @@
     main.classList.toggle('smash', added);
     if (!added) return;
 
-    const row = $('reports').firstElementChild;
+    const row = $('reports').querySelector('.report'); // 一番上は日付の見出しなので、最初の報告を探す
     row.scrollIntoView({ block: 'nearest' });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
