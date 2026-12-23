@@ -171,17 +171,26 @@ function renderReports() {
   list.replaceChildren();
   if (state.reports.length === 0) list.append(el('p', 'muted', 'まだ報告はありません'));
   state.reports.forEach((r, index) => {
+    const unread = r.at > seenAt;
+    // 未読から既読に変わる所（一覧は新しい順）に、区切り線を1本だけ入れる
+    if (!unread && (index === 0 || state.reports[index - 1].at > seenAt)) {
+      const d = new Date(seenAt);
+      const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      list.append(el('p', 'seen-line', 'ここから下は店長が見ました（' + dayLabel(dayOf(seenAt)) + ' ' + time + '）'));
+    }
     const day = dayOf(r.at);
     if (index === 0 || dayOf(state.reports[index - 1].at) !== day) list.append(el('h3', 'report-day', dayLabel(day)));
     const [tagBg, tagFg] = (palettes[r.color] || palettes.gray).tag;
     const row = el('div', 'report');
-    row.append(el('div', 'avatar', r.name.charAt(0)));
+    const avatar = el('div', unread ? 'avatar unread' : 'avatar', r.name.charAt(0));
+    if (unread) avatar.title = '店長がまだ見ていない報告';
+    row.append(avatar);
     const bubble = el('div', 'bubble');
     const head = el('div', 'bubble-head');
     const tag = el('span', 'tag', r.category);
     tag.style.background = tagBg;
     tag.style.color = tagFg;
-    head.append(el('span', 'report-name', r.name), tag, el('span', 'report-status', r.confirmed ? '確認済み' : '未確認'), el('span', 'report-time', r.time));
+    head.append(el('span', 'report-name', r.name), tag, el('span', 'report-status', r.confirmed ? '対応済み' : '未対応'), el('span', 'report-time', r.time));
     bubble.append(head);
     if (r.orderCustomer) {
       const p = el('p', 'report-line');
@@ -196,10 +205,10 @@ function renderReports() {
       bubble.append(p);
     }
     const actions = el('div', 'report-actions');
-    const confirmButton = el('button', 'report-confirm-btn', r.confirmed ? '確認済み' : '確認する');
+    const confirmButton = el('button', 'report-confirm-btn', r.confirmed ? '対応済み' : '対応済みにする');
     confirmButton.type = 'button';
     confirmButton.disabled = !!r.confirmed;
-    confirmButton.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を確認済みにする');
+    confirmButton.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を対応済みにする');
     confirmButton.addEventListener('click', () => {
       r.confirmed = true;
       renderReports();
@@ -372,6 +381,9 @@ function render() {
 /* ===== 店長画面 ===== */
 
 // --- 暗証番号（本物の鍵ではなく、まちがって設定をさわらないためのもの） ---
+// 店長が最後に店長画面を開いた時刻。これより前の報告は既読とする
+let seenAt = load('horenso-seen', Number.isFinite, () => 0);
+
 const PIN_LENGTH = 4;
 const BOSS_IDLE_MS = 3 * 60 * 1000;
 let pin = load('horenso-pin', (v) => /^\d{4}$/.test(v), () => ''); // 空ならまだ決めていない
@@ -389,7 +401,9 @@ function lockBoss() {
 }
 function unlockBoss() {
   $('settings').classList.remove('locked');
-  renderToday();
+  seenAt = Date.now();
+  save('horenso-seen', seenAt);
+  render();
   selectTab($('tab-today'));
   $('tab-today').focus();
 }
@@ -445,7 +459,7 @@ function renderToday() {
   }));
   const names = unreportedMembers().map((m) => m.name);
   $('today-unreported').replaceChildren(...(names.length ? names.map((n) => el('span', 'chip', n)) : [el('p', 'all-reported', '全員報告済みです')]));
-  // 「特になし」は確認しなくてよいので出さない。前の日の分も、確認するまで残す
+  // 「特になし」は確認しなくてよいので出さない。前の日の分も、対応するまで残す
   const noDetail = categories.filter((c) => !c.detail).map((c) => c.name);
   const open = state.reports.filter((r) => !r.confirmed && !noDetail.includes(r.category));
   $('today-open').replaceChildren(...(open.length ? open.map((r) => {
@@ -453,9 +467,9 @@ function renderToday() {
     const text = [r.orderCustomer, r.detail].filter(Boolean).join(' ');
     const main = el('div', 'today-text');
     main.append(el('b', '', r.category + (text ? '：' + text : '')), el('span', 'count', dayLabel(dayOf(r.at)) + ' ' + r.time + ' ' + r.name));
-    const b = el('button', 'today-ok', '確認する');
+    const b = el('button', 'today-ok', '対応済みにする');
     b.type = 'button';
-    b.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を確認済みにする');
+    b.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を対応済みにする');
     b.addEventListener('click', () => {
       r.confirmed = true;
       render();
@@ -463,7 +477,7 @@ function renderToday() {
     });
     row.append(main, b);
     return row;
-  }) : [el('p', 'all-reported', 'すべて確認済みです')]));
+  }) : [el('p', 'all-reported', 'すべて対応済みです')]));
 }
 
 function showMsg(okId, errorId, text, isError) {

@@ -232,6 +232,13 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   background: #E3EEDF; color: #1F4A27; font-size: 22px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
+.avatar.unread { position: relative; }
+.avatar.unread::after { /* 店長がまだ見ていない報告の点 */
+  content: ""; position: absolute; top: -2px; right: -2px; width: 16px; height: 16px;
+  border-radius: 50%; background: #C2571A; border: 3px solid #FFFFFF;
+}
+.seen-line { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #2F6B3A; text-align: center; }
+.seen-line::before, .seen-line::after { content: ""; flex: 1; min-width: 12px; height: 2px; background: #A9C9A2; }
 .bubble {
   flex: 1; min-width: 0; background: #F3F5F0; border-radius: 4px 18px 18px 18px;
   padding: 12px 16px; display: flex; flex-direction: column; gap: 6px;
