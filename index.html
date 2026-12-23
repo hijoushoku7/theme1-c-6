@@ -27,15 +27,14 @@
     <!-- 左：確認事項 -->
     <section class="card card-check">
       <div class="row-between">
-        <button id="unreported-btn" class="unreported-btn">
+        <p id="unreported-head" class="unreported-head">
           今日の未報告
           <span id="unreported-count" class="badge"></span>
-        </button>
+        </p>
         <h2>確認事項</h2>
       </div>
 
-      <div id="unreported" class="unreported" hidden>
-        <p class="unreported-title">今日まだ報告していない人</p>
+      <div id="unreported" class="unreported" role="group" aria-label="今日まだ報告していない人">
         <div id="unreported-list" class="chips"></div>
         <p id="all-reported" class="all-reported" hidden>全員報告済みです</p>
       </div>

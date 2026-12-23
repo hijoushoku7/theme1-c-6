@@ -91,7 +91,6 @@ const state = {
   num: '',
   detailCat: '', // 入力中の項目の id
   done: false,
-  showUnreported: false,
   // 新しい順。at は報告した日時（ミリ秒）
   reports: load('horenso-reports',
     (v) => Array.isArray(v) && v.every((r) => r && typeof r.name === 'string' && typeof r.category === 'string' && Number.isFinite(r.at)),
@@ -253,8 +252,9 @@ function renderReports() {
 function renderUnreported() {
   const unreported = unreportedMembers();
   $('unreported-count').textContent = unreported.length;
-  $('unreported-btn').classList.toggle('on', state.showUnreported);
-  $('unreported').hidden = !state.showUnreported;
+  // 全員が報告したら、見出しと枠を緑にする
+  $('unreported-head').classList.toggle('clear', unreported.length === 0);
+  $('unreported').classList.toggle('clear', unreported.length === 0);
   $('unreported-list').replaceChildren(...unreported.map((m) => el('span', 'chip', m.name)));
   $('unreported-list').hidden = unreported.length === 0;
   $('all-reported').hidden = unreported.length > 0;
@@ -940,7 +940,6 @@ $('detail-submit').addEventListener('click', () => {
   report(c, $('detail-input').value);
 });
 $('back-btn').addEventListener('click', finishDone);
-$('unreported-btn').addEventListener('click', () => { state.showUnreported = !state.showUnreported; renderUnreported(); });
 
 renderMembers();
 renderStaff();

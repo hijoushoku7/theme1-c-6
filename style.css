@@ -223,33 +223,29 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .card h2 { font-size: 24px; font-weight: 700; }
 .card-report { padding: 24px 32px 32px; gap: 20px; }
 
-/* 未報告 */
-.unreported-btn {
-  height: 48px; padding: 0 18px; border-radius: 999px;
-  border: 1.5px solid #C2571A; background: #FFFFFF; color: #8A3A0F;
+/* 未報告（見出しと名前をいつも出しておく） */
+.unreported-head {
+  height: 40px; padding: 0 6px 0 16px; border-radius: 999px; background: #C2571A; color: #FFFFFF;
   font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px;
 }
 .badge {
   min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px;
-  background: #C2571A; color: #FFFFFF; font-size: 15px;
+  background: #FFFFFF; color: #8A3A0F; font-size: 15px;
   display: flex; align-items: center; justify-content: center;
 }
-.unreported-btn.on { background: #C2571A; color: #FFFFFF; }
-.unreported-btn.on .badge { background: #FFFFFF; color: #8A3A0F; }
-.unreported {
-  background: #FDF3EC; border: 1px solid #F0CDB5; border-radius: 16px;
-  padding: 16px; display: flex; flex-direction: column; gap: 10px;
-}
-.unreported-title { font-size: 15px; font-weight: 700; color: #8A3A0F; }
+.unreported { flex: none; padding: 12px; background: #FDF3EC; border: 1px solid #F0CDB5; border-radius: 16px; }
+.unreported-head.clear { background: #2F6B3A; }
+.unreported-head.clear .badge { color: #1F4A27; }
+.unreported.clear { background: #E3EEDF; border-color: #A9C9A2; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   padding: 6px 14px; border-radius: 999px; background: #FFFFFF;
   border: 1px solid #F0CDB5; font-size: 17px; font-weight: 500;
 }
-.all-reported { font-size: 16px; color: #1F4A27; }
+.all-reported { font-size: 16px; font-weight: 700; color: #1F4A27; }
 
 /* 報告一覧 */
-.reports { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+.reports { flex: 1; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; } /* 未報告の人が多くても、一覧がつぶれない高さを残す */
 .report-day { padding-bottom: 4px; border-bottom: 1px solid #E3E7DF; font-size: 15px; font-weight: 700; color: #586257; }
 .report { display: flex; align-items: flex-start; gap: 14px; }
 .avatar {
@@ -511,7 +507,7 @@ body:not([data-theme]) #cats .primary:not([data-color="gray"]) { border-color: v
   .row-between { flex-wrap: wrap; gap: 10px; }
 
   /* 確認事項 */
-  .unreported-btn { height: 44px; padding: 0 14px; font-size: 15px; }
+  .unreported-head { font-size: 15px; }
   .chip { font-size: 15px; }
   .report { gap: 10px; }
   .avatar { width: 40px; height: 40px; font-size: 17px; }
