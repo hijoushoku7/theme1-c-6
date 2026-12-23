@@ -125,6 +125,7 @@ function report(cat, detail, orderCustomer = '') {
   state.reports[0].at = d.getTime();
   state.done = true;
   resetInput();
+  $('line-now-btn').hidden = !cat.detail; // 「特になし」は知らせなくてよい
   startDoneCount();
   render();
 }
