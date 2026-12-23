@@ -43,19 +43,17 @@
     <section class="card card-report">
       <h2 class="center">報告</h2>
 
-      <!-- ① ナンバー入力 -->
+      <!-- ① 名前を選ぶ -->
       <div id="step-input" class="step-center">
-        <label for="staff-no" class="big-label">社員ナンバーを入力</label>
-        <input id="staff-no" class="staff-no" inputmode="numeric" autocomplete="off" placeholder="0000">
-        <p class="muted">4けたの番号（例: 1002）</p>
-        <p id="num-error" class="error" hidden>その番号は登録されていません</p>
+        <p id="staff-label" class="big-label">自分の名前を選んでください</p>
+        <div id="staff-list" class="cats staff-list" role="group" aria-labelledby="staff-label"></div>
       </div>
 
       <!-- ② 報告事項を選ぶ -->
       <div id="step-choose" class="step-choose" hidden>
         <div class="row-between">
           <p class="greeting"><span id="found-name"></span>さん、おつかれさまです</p>
-          <button id="clear-num" class="small-btn">番号を変える</button>
+          <button id="clear-num" class="small-btn">名前を選び直す</button>
         </div>
         <input id="memo" class="memo" autocomplete="off" placeholder="ひとことメモ" aria-label="ひとことメモ" maxlength="40">
 
@@ -117,8 +115,6 @@
   <section id="panel-members" class="tab-panel" role="tabpanel" aria-labelledby="tab-members">
     <form id="member-form" class="member-form">
       <h3>社員を登録</h3>
-      <label for="member-number">社員番号</label>
-      <input id="member-number" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="例: 1005" required>
       <label for="member-name-input">名前</label>
       <input id="member-name-input" autocomplete="off" maxlength="30" placeholder="名前を入力" required>
       <button class="add-member-btn" type="submit">追加</button>

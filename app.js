@@ -41,7 +41,7 @@ function save(key, value) {
 }
 
 const members = load('horenso-members',
-  (v) => Array.isArray(v) && v.every((m) => m && /^\d{4}$/.test(m.no) && typeof m.name === 'string'),
+  (v) => Array.isArray(v) && v.every((m) => m && /^\d+$/.test(m.no) && typeof m.name === 'string'),
   () => defaultMembers.map((m) => ({ ...m })));
 const categories = load('horenso-categories',
   (v) => Array.isArray(v) && v.length > 0 && v.every((c) => c && typeof c.id === 'string' && typeof c.name === 'string' && c.name && typeof c.detail === 'boolean' && palettes[c.color]),
@@ -104,7 +104,6 @@ function report(cat, detail, orderCustomer = '') {
 function resetInput() {
   state.num = '';
   state.detailCat = '';
-  $('staff-no').value = '';
   $('memo').value = '';
   $('detail-input').value = '';
 }
@@ -196,13 +195,21 @@ function renderDetail() {
   btn.style.color = '#FFFFFF';
 }
 
+// 報告画面の名前ボタン（社員番号は中で使うだけで、画面には出さない）
+function renderStaff() {
+  $('staff-list').replaceChildren(...members.map((m) => {
+    const b = el('button', 'cat', m.name);
+    b.addEventListener('click', () => { state.num = m.no; render(); $('memo').focus(); });
+    return b;
+  }));
+}
+
 function render() {
   if (state.detailCat && !currentCat()) state.detailCat = ''; // 入力中の項目が設定で消された
   const m = found();
   $('step-input').hidden = state.done || !!m;
   $('step-choose').hidden = state.done || !m;
   $('step-done').hidden = !state.done;
-  $('num-error').hidden = !(state.num.length === 4 && !m);
   $('found-name').textContent = m ? m.name : '';
   $('cat-step').hidden = !!state.detailCat;
   $('detail-step').hidden = !state.detailCat;
@@ -232,30 +239,29 @@ function renderMembers() {
   $('member-list').replaceChildren(...members.map((m) => {
     const isNew = m.no === newMemberNo;
     const row = el('div', isNew ? 'member new' : 'member');
-    row.append(el('span', 'member-no', m.no), el('span', 'member-name', m.name));
+    row.append(el('span', 'member-name', m.name));
     if (isNew) row.append(el('span', 'new-badge', '追加'));
     return row;
   }));
 }
 
-$('member-number').addEventListener('input', (e) => {
-  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
-});
 $('member-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const no = $('member-number').value;
   const name = $('member-name-input').value.trim();
-  if (!/^\d{4}$/.test(no) || !name) return showMsg('member-ok', 'member-error', '社員番号は4桁、名前は必須です', true);
-  if (members.some((m) => m.no === no)) return showMsg('member-ok', 'member-error', 'その社員番号はすでに登録されています', true);
+  if (!name) return showMsg('member-ok', 'member-error', '名前を入力してください', true);
+  // 報告は名前で見分けるので、同じ名前は登録しない
+  if (members.some((m) => m.name === name)) return showMsg('member-ok', 'member-error', '「' + name + '」さんはすでに登録されています', true);
+  const no = String(Math.max(1000, ...members.map((m) => Number(m.no))) + 1); // 番号は自動で振る
   members.push({ no, name });
   const saved = save('horenso-members', members);
   newMemberNo = no;
   renderMembers();
+  renderStaff();
   render(); // 未報告の人数を更新
   e.target.reset();
-  showMsg('member-ok', 'member-error', name + 'さん（' + no + '）を登録しました' + (saved ? '' : '（ブラウザーに保存できなかったので、閉じると消えます）'), false);
+  showMsg('member-ok', 'member-error', name + 'さんを登録しました' + (saved ? '' : '（ブラウザーに保存できなかったので、閉じると消えます）'), false);
   $('member-list').lastElementChild.scrollIntoView({ block: 'nearest' });
-  $('member-number').focus(); // 続けて登録できるように
+  $('member-name-input').focus(); // 続けて登録できるように
 });
 
 // --- 報告の項目 ---
@@ -549,11 +555,6 @@ document.addEventListener('keydown', (e) => {
 
 /* ===== 報告画面 ===== */
 
-$('staff-no').addEventListener('input', (e) => {
-  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
-  state.num = e.target.value;
-  render();
-});
 $('detail-input').addEventListener('input', renderDetail);
 $('course-customer').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
 $('course-change').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
@@ -586,6 +587,7 @@ $('back-btn').addEventListener('click', () => { clearTimeout(timer); state.done 
 $('unreported-btn').addEventListener('click', () => { state.showUnreported = !state.showUnreported; renderUnreported(); });
 
 renderMembers();
+renderStaff();
 renderCats();
 renderCatEditor();
 render();

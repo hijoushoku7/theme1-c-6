@@ -97,7 +97,6 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
   display: flex; align-items: center; gap: 14px;
   padding: 8px 12px; background: #F3F5F0; border-radius: 10px; font-size: 16px;
 }
-.member-no { font-variant-numeric: tabular-nums; color: #586257; }
 .member-name { flex: 1; font-weight: 500; }
 .member.new, .cat-row.new { background: #E3EEDF; box-shadow: inset 0 0 0 2px #2F6B3A; animation: added 0.8s both; }
 .new-badge { padding: 2px 10px; border-radius: 999px; background: #2F6B3A; color: #FFFFFF; font-size: 13px; font-weight: 700; }
@@ -224,14 +223,10 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .detail-label { font-size: 14px; font-weight: 700; margin-right: 8px; }
 .detail-text { font-weight: 700; }
 
-/* ① ナンバー入力 / ③ 完了 */
+/* ① 名前を選ぶ / ③ 完了 */
 .step-center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; text-align: center; }
 .big-label { font-size: 20px; font-weight: 500; }
-.staff-no {
-  width: 300px; height: 96px; border: 2px solid #B9C4B3; border-radius: 20px;
-  text-align: center; font-size: 48px; font-weight: 700; letter-spacing: 0.25em;
-  color: #1F2A21; background: #FBFCFA; font-variant-numeric: tabular-nums; outline-color: #2F6B3A;
-}
+.staff-list { flex: none; width: 100%; }
 .error { font-size: 16px; font-weight: 700; color: #B3261E; }
 
 /* ② 報告事項 */
@@ -429,9 +424,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   .report-time { font-size: 13px; }
   .report-line { font-size: 16px; }
 
-  /* ① ナンバー入力 */
+  /* ① 名前を選ぶ */
   .big-label { font-size: 18px; }
-  .staff-no { width: min(280px, 100%); height: 80px; font-size: 40px; border-radius: 18px; }
 
   /* ② 報告事項 */
   .greeting { font-size: 18px; }
