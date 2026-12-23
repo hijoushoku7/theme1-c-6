@@ -26,7 +26,8 @@ const MAX_CATEGORIES = 8;
 
 // 入力欄の上に出す「よく使う言葉」のボタン（項目の id ごと）
 const quickPicks = {
-  stock: ['鶏肉', 'ビール', 'おしぼり', 'タレ', 'ご飯']
+  stock: ['鶏肉', 'ビール', 'おしぼり', 'タレ', 'ご飯'],
+  other: ['お客様の忘れ物', '機械の調子が悪い', '予約の電話', 'お客様からの声']
 };
 
 function load(key, valid, fallback) {
@@ -202,8 +203,30 @@ function splitItems(text) {
   return text.split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
 }
 
+// 「その他」：押すと「お客様の忘れ物：」のような書き出しが入り、続きを書く
+function renderStarters(c) {
+  const input = $('detail-input');
+  const current = quickPicks[c.id].find((word) => input.value.startsWith(word + '：'));
+  $('quick-picks').hidden = false;
+  $('quick-picks').replaceChildren(...quickPicks[c.id].map((word) => {
+    const b = el('button', 'pick', word);
+    b.type = 'button';
+    b.style.borderColor = palettes[c.color].border;
+    b.style.color = palettes[c.color].fg;
+    b.style.background = '#FFFFFF';
+    b.addEventListener('click', () => {
+      const rest = current ? input.value.slice(current.length + 1) : input.value; // もう書いた内容は残す
+      input.value = word + '：' + rest;
+      renderDetail();
+      input.focus();
+    });
+    return b;
+  }));
+}
+
 // ボタンを押すと入力欄に足し、もう一度押すと消す（選んだ状態は入力欄の文字から決める）
 function renderQuickPicks(c) {
+  if (c.id === 'other') return renderStarters(c);
   const picks = quickPicks[c.id] || [];
   const items = splitItems($('detail-input').value);
   $('quick-picks').hidden = picks.length === 0;
