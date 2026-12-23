@@ -512,16 +512,60 @@ function hideMsg(okId, errorId) {
 
 // --- 社員 ---
 let newMemberNo = ''; // さっき追加した人（一覧で目立たせる）
+let memberUndo = null; // さっき消した人と、一覧の何番目にいたか（元に戻す用）
 
 function renderMembers() {
   $('member-count').textContent = members.length + '人';
-  $('member-list').replaceChildren(...members.map((m) => {
+  const rows = members.map((m, i) => {
     const isNew = m.no === newMemberNo;
     const row = el('div', isNew ? 'member new' : 'member');
     row.append(el('span', 'member-name', m.name));
     if (isNew) row.append(el('span', 'new-badge', '追加'));
+    const del = el('button', 'mini-btn del', '削除');
+    del.type = 'button';
+    del.setAttribute('aria-label', m.name + 'さんを削除');
+    del.addEventListener('click', () => deleteMember(i));
+    row.append(del);
     return row;
-  }));
+  });
+  // 消した人がいた場所に「元に戻す」を出す。行がずれないので、続けて2回押しても次の人は消えない
+  if (memberUndo) {
+    const row = el('div', 'member deleted');
+    const undo = el('button', 'undo-btn', '元に戻す');
+    undo.type = 'button';
+    undo.setAttribute('aria-label', memberUndo.member.name + 'さんの削除を元に戻す');
+    undo.addEventListener('click', undoDelete);
+    row.append(undo, el('span', 'member-name', memberUndo.member.name + 'さんを削除しました'));
+    rows.splice(memberUndo.index, 0, row);
+  }
+  $('member-list').replaceChildren(...rows);
+}
+
+// 社員の一覧を変えたら、保存して全部の画面をそろえる
+function changeMembers() {
+  const saved = save('horenso-members', members);
+  if (!found()) resetInput(); // 報告の途中だった人が消えたら、名前を選ぶ画面に戻す
+  renderMembers();
+  renderStaff();
+  render(); // 未報告の人数を更新
+  return saved;
+}
+
+function deleteMember(index) {
+  if (members.length === 1) return showMsg('member-ok', 'member-error', '最後の1人は消せません。先に新しい人を追加してください', true);
+  hideMsg('member-ok', 'member-error');
+  newMemberNo = '';
+  memberUndo = { member: members[index], index };
+  members.splice(index, 1); // これまでの報告は、名前で残っているので消えない
+  if (!changeMembers()) showMsg('member-ok', 'member-error', 'ブラウザーに保存できませんでした（閉じると元に戻ります）', true);
+  $('member-list').querySelector('.undo-btn').focus();
+}
+function undoDelete() {
+  const { member, index } = memberUndo;
+  members.splice(index, 0, member);
+  memberUndo = null;
+  changeMembers();
+  $('member-list').children[index].querySelector('button').focus();
 }
 
 $('member-form').addEventListener('submit', (e) => {
@@ -532,11 +576,9 @@ $('member-form').addEventListener('submit', (e) => {
   if (members.some((m) => m.name === name)) return showMsg('member-ok', 'member-error', '「' + name + '」さんはすでに登録されています', true);
   const no = String(Math.max(1000, ...members.map((m) => Number(m.no))) + 1); // 番号は自動で振る
   members.push({ no, name });
-  const saved = save('horenso-members', members);
   newMemberNo = no;
-  renderMembers();
-  renderStaff();
-  render(); // 未報告の人数を更新
+  memberUndo = null;
+  const saved = changeMembers();
   e.target.reset();
   showMsg('member-ok', 'member-error', name + 'さんを登録しました' + (saved ? '' : '（ブラウザーに保存できなかったので、閉じると消えます）'), false);
   $('member-list').lastElementChild.scrollIntoView({ block: 'nearest' });
@@ -804,6 +846,7 @@ function closeSettings() {
   clearTimeout(bossTimer);
   pin = load('horenso-pin', (v) => /^\d{4}$/.test(v), () => pin); // 番号を変える途中で閉じたら、前の番号に戻す
   newMemberNo = '';
+  memberUndo = null;
   catUndo = null;
   openPaletteId = '';
   renderMembers();
