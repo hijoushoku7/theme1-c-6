@@ -86,6 +86,25 @@ function currentCat() {
   return categories.find((c) => c.id === state.detailCat);
 }
 
+// 報告完了の画面：残り秒数を数え、0になったら最初の画面に戻す
+const DONE_SECONDS = 5;
+
+function startDoneCount() {
+  let left = DONE_SECONDS;
+  $('done-count').textContent = left;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    left--;
+    $('done-count').textContent = left;
+    if (left <= 0) finishDone();
+  }, 1000);
+}
+function finishDone() {
+  clearInterval(timer);
+  state.done = false;
+  render();
+}
+
 function report(cat, detail, orderCustomer = '') {
   const m = found();
   if (!m) return;
@@ -96,8 +115,7 @@ function report(cat, detail, orderCustomer = '') {
   $('done-text').textContent = m.name + 'さん ・ ' + (orderCustomer ? orderCustomer + '：' + text : text ? cat.name + '（' + text + '）' : cat.name);
   state.done = true;
   resetInput();
-  clearTimeout(timer);
-  timer = setTimeout(() => { state.done = false; render(); }, 3000);
+  startDoneCount();
   render();
 }
 
@@ -602,7 +620,7 @@ $('detail-submit').addEventListener('click', () => {
   }
   report(c, $('detail-input').value);
 });
-$('back-btn').addEventListener('click', () => { clearTimeout(timer); state.done = false; render(); });
+$('back-btn').addEventListener('click', finishDone);
 $('unreported-btn').addEventListener('click', () => { state.showUnreported = !state.showUnreported; renderUnreported(); });
 
 renderMembers();

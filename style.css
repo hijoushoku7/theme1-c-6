@@ -282,14 +282,19 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 }
 .done-title { font-size: 34px; font-weight: 700; color: #1F4A27; }
 .done-text { font-size: 18px; }
-.back-start {
-  height: 52px; padding: 0 24px; border-radius: 14px;
-  border: 1px solid #D5DBD0; background: #FFFFFF; font-size: 17px; font-weight: 500;
+.next-btn {
+  width: 100%; max-width: 420px; min-height: 80px; padding: 0 24px; border: 0; border-radius: 20px;
+  background: #2F6B3A; color: #FFFFFF; font-size: 26px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+}
+.done-count {
+  width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; color: #2F6B3A; font-size: 22px;
+  display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
 }
 
 /* スマッシュヒット演出
    0〜0.12s 飛び込む → 〜0.7s スロー → --hit で着弾して弾ける → 1.3s で一覧に納まる
-   報告完了画面の3秒以内に終わらせること */
+   報告完了画面の5秒以内に終わらせること */
 .fx { --hit: 0.8s; --zoom: 1.4; --slide: 11%; --drop: 60px; --spread: 1; position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
 .fx > * { position: absolute; }
 .fx-card { margin: 0; animation: fx-card 1.3s both; }
