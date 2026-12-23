@@ -366,9 +366,105 @@ function render() {
   renderDetail();
   renderUnreported();
   renderReports();
+  renderToday();
 }
 
-/* ===== 設定パネル ===== */
+/* ===== 店長画面 ===== */
+
+// --- 暗証番号（本物の鍵ではなく、まちがって設定をさわらないためのもの） ---
+const PIN_LENGTH = 4;
+const BOSS_IDLE_MS = 3 * 60 * 1000;
+let pin = load('horenso-pin', (v) => /^\d{4}$/.test(v), () => ''); // 空ならまだ決めていない
+let typedPin = '';
+let bossTimer = null;
+
+function bossLocked() {
+  return $('settings').classList.contains('locked');
+}
+function lockBoss() {
+  $('settings').classList.add('locked');
+  typedPin = '';
+  $('pin-error').hidden = true;
+  renderPin();
+}
+function unlockBoss() {
+  $('settings').classList.remove('locked');
+  renderToday();
+  selectTab($('tab-today'));
+  $('tab-today').focus();
+}
+function renderPin() {
+  $('pin-message').textContent = pin ? '暗証番号を入れてください' : '新しい暗証番号（4けた）を決めてください';
+  // 決めるときは打った数字を見せ、入れるときは●で隠す
+  $('pin-dots').textContent = (pin ? '●'.repeat(typedPin.length) : typedPin).padEnd(PIN_LENGTH, '○');
+}
+function typePin(key) {
+  $('pin-error').hidden = true;
+  if (key === '⌫') typedPin = typedPin.slice(0, -1);
+  else typedPin += key;
+  if (typedPin.length < PIN_LENGTH) return renderPin();
+  if (!pin) {
+    pin = typedPin;
+    save('horenso-pin', pin);
+  }
+  if (typedPin === pin) return unlockBoss();
+  typedPin = '';
+  $('pin-error').hidden = false;
+  renderPin();
+}
+$('pin-keys').append(...['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map((key) => {
+  const b = el('button', 'pin-key', key);
+  b.type = 'button';
+  if (key === '⌫') b.setAttribute('aria-label', '1文字消す');
+  b.addEventListener('click', () => typePin(key));
+  return b;
+}));
+$('pin-change').addEventListener('click', () => {
+  pin = ''; // 新しい番号を決めるまでは、保存してある前の番号が残る
+  lockBoss();
+  $('pin-keys').firstElementChild.focus();
+});
+
+// 開いたまま離れても、3分さわらなければ閉じる
+function restartBossTimer() {
+  clearTimeout(bossTimer);
+  if (settingsOpen()) bossTimer = setTimeout(closeSettings, BOSS_IDLE_MS);
+}
+for (const type of ['pointerdown', 'keydown', 'input']) $('settings').addEventListener(type, restartBossTimer);
+
+// --- 今日のまとめ ---
+function renderToday() {
+  const today = todayReports();
+  $('today-date').textContent = dayLabel(dayOf(Date.now()));
+  $('today-counts').replaceChildren(...categories.map((c) => {
+    const box = el('div', 'today-count');
+    box.style.background = palettes[c.color].bg;
+    box.style.color = palettes[c.color].fg;
+    box.append(el('b', '', today.filter((r) => r.category === c.name).length), el('span', '', c.name));
+    return box;
+  }));
+  const names = unreportedMembers().map((m) => m.name);
+  $('today-unreported').replaceChildren(...(names.length ? names.map((n) => el('span', 'chip', n)) : [el('p', 'all-reported', '全員報告済みです')]));
+  // 「特になし」は確認しなくてよいので出さない。前の日の分も、確認するまで残す
+  const noDetail = categories.filter((c) => !c.detail).map((c) => c.name);
+  const open = state.reports.filter((r) => !r.confirmed && !noDetail.includes(r.category));
+  $('today-open').replaceChildren(...(open.length ? open.map((r) => {
+    const row = el('div', 'today-row');
+    const text = [r.orderCustomer, r.detail].filter(Boolean).join(' ');
+    const main = el('div', 'today-text');
+    main.append(el('b', '', r.category + (text ? '：' + text : '')), el('span', 'count', dayLabel(dayOf(r.at)) + ' ' + r.time + ' ' + r.name));
+    const b = el('button', 'today-ok', '確認する');
+    b.type = 'button';
+    b.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を確認済みにする');
+    b.addEventListener('click', () => {
+      r.confirmed = true;
+      render();
+      ($('today-open').querySelector('button') || $('tab-today')).focus();
+    });
+    row.append(main, b);
+    return row;
+  }) : [el('p', 'all-reported', 'すべて確認済みです')]));
+}
 
 function showMsg(okId, errorId, text, isError) {
   $(okId).hidden = isError;
@@ -635,7 +731,7 @@ $('cat-reset').addEventListener('click', () => {
 });
 
 // --- タブ ---
-const tabs = [$('tab-members'), $('tab-cats')];
+const tabs = [$('tab-today'), $('tab-members'), $('tab-cats')];
 function selectTab(tab) {
   for (const t of tabs) {
     const on = t === tab;
@@ -663,7 +759,9 @@ function openSettings() {
   $('settings-backdrop').hidden = false;
   document.body.classList.add('sheet-open');
   $('settings-btn').setAttribute('aria-expanded', 'true');
-  $('settings-close').focus();
+  lockBoss();
+  restartBossTimer();
+  $('pin-keys').firstElementChild.focus();
 }
 function closeSettings() {
   if (!settingsOpen()) return;
@@ -671,6 +769,8 @@ function closeSettings() {
   $('settings-backdrop').hidden = true;
   document.body.classList.remove('sheet-open');
   $('settings-btn').setAttribute('aria-expanded', 'false');
+  clearTimeout(bossTimer);
+  pin = load('horenso-pin', (v) => /^\d{4}$/.test(v), () => pin); // 番号を変える途中で閉じたら、前の番号に戻す
   newMemberNo = '';
   catUndo = null;
   openPaletteId = '';
@@ -685,7 +785,9 @@ $('settings-close').addEventListener('click', closeSettings);
 $('settings-backdrop').addEventListener('click', closeSettings);
 document.addEventListener('keydown', (e) => {
   if (!settingsOpen()) return;
-  if (e.key === 'Escape' && openPaletteId) {
+  if (bossLocked() && /^\d$/.test(e.key)) typePin(e.key);
+  else if (bossLocked() && e.key === 'Backspace') typePin('⌫');
+  else if (e.key === 'Escape' && openPaletteId) {
     // 色のパレットが開いていたら、先にパレットだけ閉じる
     const id = openPaletteId;
     openPaletteId = '';
