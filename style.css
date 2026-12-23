@@ -266,8 +266,17 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .course-field { display: flex; flex-direction: column; gap: 6px; }
 .course-field label { font-size: 16px; font-weight: 700; }
 .course-input {
-  height: 56px; border: 2px solid; border-radius: 12px; padding: 0 14px;
+  height: 56px; border: 2px solid #9DBBE0; border-radius: 12px; padding: 0 14px;
   font-size: 18px; background: #FFFFFF; outline-color: #2F6B3A;
+  width: 100%; min-width: 0;
+}
+.course-row { display: grid; gap: 12px; align-items: end; }
+.course-who { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.course-change { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.course-arrow { height: 56px; display: flex; align-items: center; font-size: 22px; font-weight: 700; color: #1D4A80; }
+.course-preview {
+  padding: 10px 14px; border: 1.5px dashed #9DBBE0; border-radius: 10px;
+  background: #FFFFFF; color: #1D4A80; font-size: 16px; overflow-wrap: anywhere;
 }
 .detail-actions { margin-top: auto; display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 .back-btn {
@@ -446,6 +455,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   .detail-input { height: 56px; font-size: 18px; }
   .course-field label { font-size: 15px; }
   .course-input { height: 52px; font-size: 16px; }
+  .course-who { grid-template-columns: minmax(0, 1fr); } /* 時刻とお客様を縦に並べる */
+  .course-arrow { height: 52px; }
   .detail-actions { margin-top: 4px; gap: 10px; }
   .back-btn { height: 60px; font-size: 16px; border-radius: 14px; }
   .submit-btn { height: 60px; font-size: 18px; border-radius: 14px; }

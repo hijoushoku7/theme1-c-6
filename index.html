@@ -65,15 +65,29 @@
           <label id="detail-question" for="detail-input" class="detail-question"></label>
           <input id="detail-input" class="detail-input" autocomplete="off" maxlength="40">
           <div id="course-fields" class="course-fields" hidden>
-            <div class="course-field">
-              <label for="course-customer">お客様名・テーブル番号</label>
-              <input id="course-customer" class="course-input" autocomplete="off" maxlength="40" placeholder="例: 山田様 / 3番テーブル">
+            <div class="course-row course-who">
+              <div class="course-field">
+                <label for="course-time">時刻（なくてもOK）</label>
+                <input id="course-time" class="course-input" type="time">
+              </div>
+              <div class="course-field">
+                <label for="course-customer">お客様名・テーブル番号</label>
+                <input id="course-customer" class="course-input" autocomplete="off" maxlength="40" placeholder="例: 山田様 / 3番テーブル">
+              </div>
             </div>
-            <div class="course-field">
-              <label for="course-change">変更内容（変更前 → 変更後）</label>
-              <input id="course-change" class="course-input" autocomplete="off" maxlength="40" placeholder="例: 梅コース → 松コース">
+            <div class="course-row course-change">
+              <div class="course-field">
+                <label for="course-from">変更前</label>
+                <input id="course-from" class="course-input" autocomplete="off" maxlength="20" placeholder="例: 梅">
+              </div>
+              <span class="course-arrow" aria-hidden="true">→</span>
+              <div class="course-field">
+                <label for="course-to">変更後</label>
+                <input id="course-to" class="course-input" autocomplete="off" maxlength="20" placeholder="例: 松">
+              </div>
             </div>
-            <p id="course-error" class="error" role="alert" hidden>お客様名・テーブル番号と変更内容を入力してください</p>
+            <p id="course-preview" class="course-preview" hidden></p>
+            <p id="course-error" class="error" role="alert" hidden>お客様名・テーブル番号と、変更前・変更後を入力してください</p>
           </div>
           <div class="detail-actions">
             <button id="detail-cancel" class="back-btn">戻る</button>
