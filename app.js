@@ -174,6 +174,29 @@ function renderUnreported() {
   $('all-reported').hidden = unreported.length > 0;
 }
 
+// コース変更の入力欄（時刻・お客様・変更前・変更後）
+const courseInputs = ['course-time', 'course-customer', 'course-from', 'course-to'].map($);
+
+function readCourse() {
+  const [time, customer, from, to] = courseInputs.map((x) => x.value.trim());
+  return {
+    customer: time && customer ? time + ' ' + customer : customer, // 例: 18:00 山田様
+    change: from && to ? from + '→' + to : '',
+    empty: [$('course-customer'), $('course-from'), $('course-to')].find((x) => !x.value.trim()) // 最初の空欄（時刻は空でもよい）
+  };
+}
+// 報告する前に、店長にどう見えるかを出す
+function renderCoursePreview() {
+  const { customer, change, empty } = readCourse();
+  $('course-preview').hidden = !!empty;
+  $('course-preview').textContent = 'こう届く：' + customer + ' ' + change;
+}
+function clearCourse() {
+  for (const x of courseInputs) x.value = '';
+  $('course-error').hidden = true;
+  renderCoursePreview();
+}
+
 // 報告画面の項目ボタン（いちばん上の項目は目立つボタン）
 function renderCats() {
   $('cats').replaceChildren(...categories.map((c, i) => {
@@ -182,9 +205,7 @@ function renderCats() {
       if (c.detail) {
         state.detailCat = c.id;
         $('detail-input').value = '';
-        $('course-customer').value = '';
-        $('course-change').value = '';
-        $('course-error').hidden = true;
+        clearCourse();
         render();
         // ボタンで選べる項目は、キーボードが出てボタンが隠れないように入力欄を選ばない
         (c.id === 'course' ? $('course-customer') : $('quick-picks').firstElementChild || $('detail-input')).focus();
@@ -630,26 +651,27 @@ document.addEventListener('keydown', (e) => {
 /* ===== 報告画面 ===== */
 
 $('detail-input').addEventListener('input', renderDetail);
-$('course-customer').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
-$('course-change').addEventListener('input', () => { $('course-error').hidden = !!$('course-customer').value.trim() && !!$('course-change').value.trim(); });
+for (const x of courseInputs) {
+  x.addEventListener('input', () => {
+    if (!readCourse().empty) $('course-error').hidden = true;
+    renderCoursePreview();
+  });
+}
 $('clear-num').addEventListener('click', () => { resetInput(); render(); });
 $('detail-cancel').addEventListener('click', () => {
   state.detailCat = '';
   $('detail-input').value = '';
-  $('course-customer').value = '';
-  $('course-change').value = '';
-  $('course-error').hidden = true;
+  clearCourse();
   render();
 });
 $('detail-submit').addEventListener('click', () => {
   const c = currentCat();
   if (!c) return;
   if (c.id === 'course') {
-    const customer = $('course-customer').value.trim();
-    const change = $('course-change').value.trim();
-    if (!customer || !change) {
+    const { customer, change, empty } = readCourse();
+    if (empty) {
       $('course-error').hidden = false;
-      (!customer ? $('course-customer') : $('course-change')).focus();
+      empty.focus();
       return;
     }
     report(c, change, customer);
