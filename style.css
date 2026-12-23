@@ -41,7 +41,7 @@ input::placeholder { color: #C3CABE; }
   display: flex; align-items: center; justify-content: center;
 }
 
-/* 設定パネル（右から出る。外側・✕・Esc で閉じる） */
+/* 店長画面（右から出る。外側・✕・Esc で閉じる） */
 body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロールさせない */
 .backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(31, 42, 33, 0.32); animation: fade-in 0.2s both; }
 .settings {
@@ -59,9 +59,29 @@ body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロ
   border: 1px solid #D5DBD0; background: #FFFFFF; color: #3D463C;
   display: flex; align-items: center; justify-content: center;
 }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #F3F5F0; border-radius: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: #F3F5F0; border-radius: 12px; }
 .tab { height: 40px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 700; color: #586257; }
 .tab[aria-selected="true"] { background: #FFFFFF; color: #1F4A27; box-shadow: 0 1px 3px rgba(31, 42, 33, 0.14); }
+
+/* 暗証番号：鍵がかかっている間は、見出しと暗証番号だけを出す */
+.settings.locked > .tabs, .settings.locked > .tab-panel { display: none; }
+.settings:not(.locked) > .pin-gate { display: none; }
+.pin-gate { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 24px; }
+.pin-message { font-size: 18px; font-weight: 700; text-align: center; }
+.pin-dots { font-size: 30px; letter-spacing: 0.4em; margin-right: -0.4em; color: #2F6B3A; font-variant-numeric: tabular-nums; }
+.pin-keys { width: 100%; max-width: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pin-key { height: 64px; border: 1px solid #D5DBD0; border-radius: 14px; background: #FFFFFF; color: #1F2A21; font-size: 24px; font-weight: 700; }
+.pin-key:nth-child(10) { grid-column: 2; } /* 0 を真ん中に置く */
+
+/* 今日のまとめ */
+.today-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.today-count { padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; font-size: 13px; font-weight: 700; }
+.today-count b { font-size: 26px; line-height: 1.1; }
+.today-open { display: flex; flex-direction: column; gap: 8px; }
+.today-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #F3F5F0; }
+.today-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 16px; overflow-wrap: anywhere; }
+.today-ok { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #2F6B3A; color: #FFFFFF; font-size: 14px; font-weight: 700; }
+
 .tab-panel { display: flex; flex-direction: column; gap: 14px; }
 .settings h3 { font-size: 16px; font-weight: 700; }
 .list-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
