@@ -1,5 +1,5 @@
 // 報告の項目の色の名前。色そのものは style.css と themes.css の [data-color] で決める
-const palettes = { gray: 'グレー', orange: 'オレンジ', blue: '青', purple: '紫', green: '緑', pink: 'ピンク' };
+const palettes = { gray: 'グレー', orange: 'オレンジ', yellow: '黄色', green: '緑', sky: '水色', blue: '青', purple: '紫', pink: 'ピンク' };
 const paletteKeys = Object.keys(palettes);
 
 const defaultMembers = [
