@@ -436,6 +436,7 @@ function render() {
   $('detail-step').hidden = !state.detailCat;
   renderDetail();
   renderUnreported();
+  renderOpen();
   renderReports();
   renderToday();
 }
@@ -520,10 +521,19 @@ function renderToday() {
   }));
   const names = unreportedMembers().map((m) => m.name);
   $('today-unreported').replaceChildren(...(names.length ? names.map((n) => el('span', 'chip', n)) : [el('p', 'all-reported', '全員報告済みです')]));
-  // 対応がいらない項目は出さない。前の日の分も、対応するまで残す
-  const open = state.reports.filter((r) => !r.confirmed && reportNeedsAction(r));
-  $('today-open').replaceChildren(...(open.length ? open.map((r) => {
+  renderOpenList($('today-open'), $('tab-today'));
+}
+
+// まだ対応していない報告の一覧（店長画面と、報告画面の確認事項の両方で使う）
+// 対応がいらない項目は出さない。前の日の分も、対応するまで残す
+function openReports() {
+  return state.reports.filter((r) => !r.confirmed && reportNeedsAction(r));
+}
+function renderOpenList(list, fallbackFocus) {
+  const open = openReports();
+  list.replaceChildren(...(open.length ? open.map((r) => {
     const row = el('div', 'today-row');
+    row.dataset.color = palettes[r.color] ? r.color : 'gray';
     const text = [r.orderCustomer, r.detail, r.stockCount !== '' && r.stockCount != null ? '残り' + r.stockCount + '個' : ''].filter(Boolean).join(' ');
     const main = el('div', 'today-text');
     main.append(el('b', '', r.category + (text ? '：' + text : '')), el('span', 'count', dayLabel(dayOf(r.at)) + ' ' + r.time + ' ' + r.name));
@@ -533,11 +543,18 @@ function renderToday() {
     b.addEventListener('click', () => {
       r.confirmed = true;
       render();
-      ($('today-open').querySelector('button') || $('tab-today')).focus();
+      (list.querySelector('button') || fallbackFocus).focus();
     });
     row.append(main, b);
     return row;
   }) : [el('p', 'all-reported', 'すべて対応済みです')]));
+  return open.length;
+}
+
+function renderOpen() {
+  const n = renderOpenList($('open-list'), $('open-head'));
+  $('open-count').textContent = n;
+  $('open-box').classList.toggle('clear', n === 0);
 }
 
 function showMsg(okId, errorId, text, isError) {
