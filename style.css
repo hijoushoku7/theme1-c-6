@@ -284,6 +284,12 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .report-confirm-btn { border: 1px solid #2F6B3A; background: #2F6B3A; color: #FFFFFF; }
 .report-confirm-btn:disabled { border-color: #A9C9A2; background: #E3EEDF; color: #1F4A27; cursor: default; }
 .report-delete-btn { border: 1px solid #D9A6A1; background: #FFFFFF; color: #B3261E; }
+/* 削除を押した報告の中で聞く。押しやすいように大きめのボタンにする */
+.report-actions.asking { flex-wrap: wrap; align-items: center; padding: 10px 12px; border-radius: 12px; background: #FDECEA; animation: fade-in 0.15s both; }
+.report-delete-ask { margin-right: auto; font-size: 16px; font-weight: 700; color: #B3261E; }
+.report-actions .report-delete-cancel, .report-actions .report-delete-yes { min-height: 48px; padding: 0 20px; font-size: 16px; }
+.report-delete-cancel { border: 1px solid #D5DBD0; background: #FFFFFF; color: #3D463C; }
+.report-actions .report-delete-yes { border: 1px solid #B3261E; background: #B3261E; color: #FFFFFF; }
 
 /* LINE で送る */
 .line-btn { flex: none; min-height: 52px; border: 0; border-radius: 14px; background: #2F6B3A; color: #FFFFFF; font-size: 17px; font-weight: 700; }
@@ -746,6 +752,9 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme] .report:has(.report-confirm-btn:disabled) .report-status { background: var(--sub-bg); color: inherit; }
 [data-theme] .report-actions button { border: 1.5px solid var(--list-soft); border-radius: var(--btn-r); background: none; color: var(--list-ink); }
 [data-theme] .report-confirm-btn:disabled { border-color: transparent; color: var(--list-soft); }
+[data-theme] .report-actions.asking { background: var(--sub-bg); }
+[data-theme] .report-delete-ask { color: inherit; }
+[data-theme] .report-actions .report-delete-yes { border-color: #B3261E; background: #B3261E; color: #FFFFFF; }
 [data-theme] .line-btn { border-radius: var(--btn-r); background: var(--line, var(--hl)); color: var(--line-ink, var(--hl-ink)); font-weight: 900; }
 [data-theme] .report.fresh { animation: t-fresh 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
 

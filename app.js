@@ -195,6 +195,8 @@ setInterval(() => {
   render();
 }, 60 * 1000);
 
+let deletingAt = null; // 「削除しますか？」を出している報告の at
+
 function renderReports() {
   save('horenso-reports', state.reports); // 追加・確認・削除のあとは必ずここを通る
   const list = $('reports');
@@ -211,6 +213,7 @@ function renderReports() {
     const day = dayOf(r.at);
     if (index === 0 || dayOf(state.reports[index - 1].at) !== day) list.append(el('h3', 'report-day', dayLabel(day)));
     const row = el('div', 'report');
+    row.dataset.at = r.at;
     row.dataset.color = palettes[r.color] ? r.color : 'gray';
     const avatar = el('div', unread ? 'avatar unread' : 'avatar', r.name.charAt(0));
     if (unread) avatar.title = '店長がまだ見ていない報告';
@@ -249,12 +252,32 @@ function renderReports() {
     deleteButton.type = 'button';
     deleteButton.setAttribute('aria-label', r.name + 'さんの' + r.category + '報告を削除');
     deleteButton.addEventListener('click', () => {
-      if (!window.confirm(r.name + 'さんの「' + r.category + '」の報告を削除します。よろしいですか？')) return;
-      state.reports.splice(index, 1);
-      render();
+      deletingAt = r.at;
+      renderReports();
+      $('reports').querySelector('.report-delete-cancel').focus();
     });
-    if (reportNeedsAction(r)) actions.append(confirmButton);
-    actions.append(deleteButton);
+    if (deletingAt === r.at) {
+      // 削除を押した報告だけ、その場で「削除しますか？」を出す
+      const yes = el('button', 'report-delete-yes', '削除する');
+      yes.type = 'button';
+      yes.addEventListener('click', () => {
+        deletingAt = null;
+        state.reports.splice(index, 1);
+        render();
+      });
+      const no = el('button', 'report-delete-cancel', 'やめる');
+      no.type = 'button';
+      no.addEventListener('click', () => {
+        deletingAt = null;
+        renderReports();
+        $('reports').querySelector('[data-at="' + r.at + '"] .report-delete-btn').focus();
+      });
+      actions.classList.add('asking');
+      actions.append(el('span', 'report-delete-ask', 'この報告を削除しますか？'), no, yes);
+    } else {
+      if (reportNeedsAction(r)) actions.append(confirmButton);
+      actions.append(deleteButton);
+    }
     bubble.append(actions);
     row.append(bubble);
     list.append(row);
