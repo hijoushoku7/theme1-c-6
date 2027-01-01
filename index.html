@@ -17,7 +17,7 @@
     <div class="brand">
       <h1>ほうれんそう</h1>
     </div>
-    <button id="settings-btn" class="icon-btn" aria-label="店長画面（今日のまとめ・設定）" aria-expanded="false" aria-controls="settings">
+    <button id="settings-btn" class="icon-btn" aria-label="管理者画面（今日のまとめ・設定）" aria-expanded="false" aria-controls="settings">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
     </button>
   </header>
@@ -138,12 +138,12 @@
   </div>
 </div>
 
-<!-- 店長画面（右から出る。暗証番号で開き、外側・✕・Esc で閉じる） -->
+<!-- 管理者画面（右から出る。暗証番号で開き、外側・✕・Esc で閉じる） -->
 <div id="settings-backdrop" class="backdrop" hidden></div>
 <aside id="settings" class="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
   <div class="settings-head">
-    <h2 id="settings-title">店長画面</h2>
-    <button id="settings-close" class="close-btn" type="button" aria-label="店長画面を閉じる">
+    <h2 id="settings-title">管理者画面</h2>
+    <button id="settings-close" class="close-btn" type="button" aria-label="管理者画面を閉じる">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
     </button>
   </div>
@@ -156,7 +156,7 @@
     <div id="pin-keys" class="pin-keys"></div>
   </section>
 
-  <div class="tabs" role="tablist" aria-label="店長画面の種類">
+  <div class="tabs" role="tablist" aria-label="管理者画面の種類">
     <button id="tab-today" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-today">今日</button>
     <button id="tab-members" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-members" tabindex="-1">社員</button>
     <button id="tab-cats" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-cats" tabindex="-1">報告の項目</button>
