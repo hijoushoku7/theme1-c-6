@@ -250,6 +250,16 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 }
 .all-reported { font-size: 16px; font-weight: 700; color: #1F4A27; }
 
+/* 未対応（対応済みにするまで、いつも一覧の上に出す） */
+.open-box { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #FFF6DA; border: 1px solid #F2CF55; border-radius: 16px; }
+.open-head { align-self: flex-start; height: 34px; padding: 0 6px 0 14px; border-radius: 999px; background: #8A5A00; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; outline: none; }
+.open-head .badge { height: 24px; min-width: 24px; color: #6B4E00; }
+.open-list { display: flex; flex-direction: column; gap: 6px; max-height: 196px; overflow-y: auto; overscroll-behavior: contain; }
+.open-list .today-row { background: #FFFFFF; box-shadow: inset 4px 0 0 var(--accent); }
+.open-box.clear { background: #E3EEDF; border-color: #A9C9A2; }
+.open-box.clear .open-head { background: #2F6B3A; }
+.open-box.clear .open-head .badge { color: #1F4A27; }
+
 /* 報告一覧 */
 .reports { flex: 1; min-height: 220px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; } /* 未報告の人が多くても、一覧がつぶれない高さを残す */
 .report-day { padding-bottom: 4px; border-bottom: 1px solid #E3E7DF; font-size: 15px; font-weight: 700; color: #586257; }
@@ -740,6 +750,11 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme] .unreported-head .badge { background: var(--hl-ink); color: var(--hl); }
 [data-theme] .unreported { border: 0; background: var(--sub-bg); }
 [data-theme] .page .all-reported, [data-theme] .card-check .muted { color: inherit; }
+[data-theme] .open-box { border: 0; background: var(--sub-bg); }
+[data-theme] .open-head { background: var(--hl); color: var(--hl-ink); font-weight: 900; }
+[data-theme] .open-head .badge { background: var(--hl-ink); color: var(--hl); }
+[data-theme] .open-list .today-row { background: none; box-shadow: inset 4px 0 0 var(--accent), inset 0 0 0 1px var(--list-line); }
+[data-theme] .open-list .count { color: var(--list-soft); }
 [data-theme] .page .chip { border: 0; background: var(--hl); color: var(--hl-ink); font-weight: 700; }
 [data-theme] .report-day { color: var(--list-soft); border-color: var(--list-line); }
 [data-theme] .seen-line { color: var(--seen); }
@@ -970,7 +985,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="blocks"] .card-check > .row-between { flex-direction: column-reverse; align-items: flex-start; }
 [data-theme="blocks"] .unreported-head { height: auto; padding: 0; flex-direction: row-reverse; gap: 14px; border-radius: 0; background: none; color: #FFFFFF; font-size: 20px; }
 [data-theme="blocks"] .unreported-head .badge { height: auto; min-width: 0; padding: 0; border-radius: 0; background: none; color: #FFD21F; font: 400 72px/1 var(--big); }
-[data-theme="blocks"] :is(.unreported, .chip, .report-status, .report .avatar) { border-radius: 0; }
+[data-theme="blocks"] :is(.unreported, .chip, .report-status, .report .avatar, .open-box, .open-head, .open-list .today-row) { border-radius: 0; }
 [data-theme="blocks"] .report .avatar { color: #111111; }
 [data-theme="blocks"] .seen-line { padding: 7px 12px; background: #FFFFFF; }
 [data-theme="blocks"] .card-check :focus-visible { outline-color: #FFFFFF; outline-offset: -4px; }

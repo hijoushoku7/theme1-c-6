@@ -39,6 +39,12 @@
         <p id="all-reported" class="all-reported" hidden>全員報告済みです</p>
       </div>
 
+      <!-- まだ対応していない報告（一覧をスクロールしても、ここにいつも出しておく） -->
+      <div id="open-box" class="open-box" role="group" aria-labelledby="open-head">
+        <p id="open-head" class="open-head" tabindex="-1">未対応 <span id="open-count" class="badge"></span></p>
+        <div id="open-list" class="open-list"></div>
+      </div>
+
       <div id="reports" class="reports"></div>
       <button id="line-btn" class="line-btn" type="button">今日のまとめをLINEで送る</button>
     </section>
