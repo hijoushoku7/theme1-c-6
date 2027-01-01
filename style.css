@@ -238,19 +238,20 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   background: #FFFFFF; color: #8A3A0F; font-size: 15px;
   display: flex; align-items: center; justify-content: center;
 }
-.unreported { flex: none; padding: 12px; background: #FDF3EC; border: 1px solid #F0CDB5; border-radius: 16px; }
+/* 人が多くても、名前の枠の中だけスクロールする（3行ぶん） */
+.unreported { flex: none; max-height: 152px; overflow-y: auto; overscroll-behavior: contain; padding: 12px; background: #FDF3EC; border: 1px solid #F0CDB5; border-radius: 16px; }
 .unreported-head.clear { background: #2F6B3A; }
 .unreported-head.clear .badge { color: #1F4A27; }
 .unreported.clear { background: #E3EEDF; border-color: #A9C9A2; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   padding: 6px 14px; border-radius: 999px; background: #FFFFFF;
-  border: 1px solid #F0CDB5; font-size: 17px; font-weight: 500;
+  border: 1px solid #F0CDB5; font-size: 17px; font-weight: 500; overflow-wrap: anywhere;
 }
 .all-reported { font-size: 16px; font-weight: 700; color: #1F4A27; }
 
 /* 報告一覧 */
-.reports { flex: 1; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; } /* 未報告の人が多くても、一覧がつぶれない高さを残す */
+.reports { flex: 1; min-height: 220px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; } /* 未報告の人が多くても、一覧がつぶれない高さを残す */
 .report-day { padding-bottom: 4px; border-bottom: 1px solid #E3E7DF; font-size: 15px; font-weight: 700; color: #586257; }
 .report { display: flex; align-items: flex-start; gap: 14px; }
 .avatar {
@@ -556,6 +557,7 @@ select.course-input { padding: 0 8px; cursor: pointer; }
   }
   .main { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .card { overflow-y: visible; }
+  .reports { max-height: 60vh; } /* 1カラムでも、報告が多いときは一覧の中だけスクロール */
   .card-report { order: -1; min-height: 380px; } /* 報告する人が最初に使うので上に */
 }
 
@@ -760,9 +762,10 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme] .line-btn { border-radius: var(--btn-r); background: var(--line, var(--hl)); color: var(--line-ink, var(--hl-ink)); font-weight: 900; }
 [data-theme] .report.fresh { animation: t-fresh 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
 
-/* PC・タブレット横：左右5:5。確認事項の高さは報告側に合わせ、一覧の中だけスクロールする */
+/* PC・タブレット横：左右5:5。確認事項の高さは報告側に合わせ、一覧の中だけスクロールする
+   名前が多くて報告側が画面より高くなっても、確認事項は画面の高さで止めて、ついてこさせる */
 @media (min-width: 861px) {
-  [data-theme] .card-check { height: 0; min-height: 100%; overflow-y: auto; }
+  [data-theme] .card-check { position: sticky; top: 20px; height: 0; min-height: min(100%, calc(100dvh - 40px)); overflow-y: auto; }
   [data-theme] .reports { max-height: none; }
 }
 
@@ -1022,7 +1025,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="sea"] .next-btn { box-shadow: 0 14px 24px rgba(3, 20, 60, 0.4), inset 0 3px 0 #FFF0BD; }
 [data-theme="sea"] #step-done > .muted { color: #FFFFFF; text-shadow: 0 1px 4px #063A7C; }
 @media (min-width: 861px) {
-  [data-theme="sea"] .card-check { margin-top: 100px; min-height: calc(100% - 100px); } /* 夕日と船を見せる */
+  [data-theme="sea"] .card-check { margin-top: 100px; min-height: min(calc(100% - 100px), calc(100dvh - 40px)); } /* 夕日と船を見せる */
 }
 
 /* ===== 押したときの演出・ボタンの光（参考：React Bits / Magic UI / Aceternity / Hover.dev / Uiverse） ===== */
