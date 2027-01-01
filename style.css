@@ -53,7 +53,7 @@ input::placeholder { color: #7A8577; }
   display: flex; align-items: center; justify-content: center;
 }
 
-/* 店長画面（右から出る。外側・✕・Esc で閉じる） */
+/* 管理者画面（右から出る。外側・✕・Esc で閉じる） */
 body.sheet-open { overflow: hidden; } /* 開いている間は後ろをスクロールさせない */
 .backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(31, 42, 33, 0.32); animation: fade-in 0.2s both; }
 .settings {
@@ -269,13 +269,6 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   background: #E3EEDF; color: #1F4A27; font-size: 22px; font-weight: 700;
   display: flex; align-items: center; justify-content: center;
 }
-.avatar.unread { position: relative; }
-.avatar.unread::after { /* 店長がまだ見ていない報告の点 */
-  content: ""; position: absolute; top: -2px; right: -2px; width: 16px; height: 16px;
-  border-radius: 50%; background: #C2571A; border: 3px solid #FFFFFF;
-}
-.seen-line { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #2F6B3A; text-align: center; }
-.seen-line::before, .seen-line::after { content: ""; flex: 1; min-width: 12px; height: 2px; background: #A9C9A2; }
 .bubble {
   flex: 1; min-width: 0; background: #F3F5F0; border-radius: 4px 18px 18px 18px;
   padding: 12px 16px; display: flex; flex-direction: column; gap: 6px;
@@ -400,7 +393,7 @@ body:not([data-theme]) .staff-name { padding-bottom: 6px; border-bottom: 6px sol
   background: #FFFFFF; color: #1F2A21; font-size: 24px; font-weight: 700;
 }
 .cat.primary { border-color: #2F6B3A; background: #2F6B3A; color: #FFFFFF; }
-/* 項目ボタンに、店長画面で選んだ色を付ける（いちばん上がグレーのときは、上の緑のまま） */
+/* 項目ボタンに、管理者画面で選んだ色を付ける（いちばん上がグレーのときは、上の緑のまま） */
 body:not([data-theme]) #cats .cat:not(.primary) { border-color: var(--accent); background: var(--bg); color: var(--fg); }
 body:not([data-theme]) #cats .primary:not([data-color="gray"]) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
@@ -649,7 +642,7 @@ select.course-input { padding: 0 8px; cursor: pointer; }
 
 /* ===== themes.css ===== */
 /* 標準以外の見た目。body[data-theme] が付いたときだけ使う（切り替えは themes.js）
-   店長画面と LINE の画面は、どの見た目でも標準のまま */
+   管理者画面と LINE の画面は、どの見た目でも標準のまま */
 
 /* 選択欄の見本 */
 .thumb-aurora { background: linear-gradient(170deg, transparent 45%, #08302A 46%), linear-gradient(120deg, #0C3B33, #35D59B 45%, #FF8A4A); }
@@ -757,10 +750,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme] .open-list .count { color: var(--list-soft); }
 [data-theme] .page .chip { border: 0; background: var(--hl); color: var(--hl-ink); font-weight: 700; }
 [data-theme] .report-day { color: var(--list-soft); border-color: var(--list-line); }
-[data-theme] .seen-line { color: var(--seen); }
-[data-theme] .seen-line::before, [data-theme] .seen-line::after { background: currentColor; }
 [data-theme] .report .avatar { background: var(--c); color: var(--on-ink); font-weight: 900; }
-[data-theme] .report .avatar.unread::after { border-color: var(--dot-line); background: #FF5A2A; }
 [data-theme] .report .bubble { padding: 0 0 4px; border-radius: 0; background: none; color: var(--list-ink); }
 [data-theme] .report .bubble-head { flex-wrap: wrap; gap: 2px 8px; }
 [data-theme] .report .tag { padding: 0; background: none; color: var(--list-soft); font-size: 15px; }
@@ -791,7 +781,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   --glass: linear-gradient(160deg, rgba(28, 74, 62, 0.86), rgba(7, 28, 25, 0.92));
   --in-bg: rgba(4, 20, 18, 0.65); --in-ink: #F1FBF5; --in-soft: #A5C4B6; --in-line: 1.5px solid rgba(190, 245, 220, 0.45); --in-r: 16px; --btn-r: 24px;
   --form-bg: var(--glass); --form-ink: #F1FBF5; --form-r: 30px; --on-ink: #06201A;
-  --list-ink: #F1FBF5; --list-soft: #CFE9DC; --list-line: rgba(190, 245, 220, 0.3); --sub-bg: rgba(4, 20, 18, 0.55); --hl: #FF9A5C; --hl-ink: #2B0F00; --seen: #A9F0CD; --dot-line: #0F3830;
+  --list-ink: #F1FBF5; --list-soft: #CFE9DC; --list-line: rgba(190, 245, 220, 0.3); --sub-bg: rgba(4, 20, 18, 0.55); --hl: #FF9A5C; --hl-ink: #2B0F00;
   --line: #8FF0BD; --line-ink: #06201A; --next: #D5FFE3; --next-ink: #06201A; --ring: #0A4A38;
   --b1: #8FF0BD; --b2: #FFA268; --b3: #8CC8FF; --b4: #FFF3B0;
 }
@@ -837,7 +827,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   --board: inset 0 2px 0 #FFE3B8, inset -5px -6px 0 rgba(110, 52, 14, 0.35), 0 22px 26px rgba(0, 0, 0, 0.45);
   --in-bg: #FFFAF0; --in-ink: #26130A; --in-soft: #7D6A5C; --in-line: 2px solid #7B4218; --in-r: 6px; --btn-r: 8px;
   --form-bg: var(--wood); --form-ink: #26130A; --form-r: 12px; --on: #1D2F6F; --on-ink: #FFFFFF; --err: #8F0F0A;
-  --list-ink: #FFF3DC; --list-soft: #F0D9B5; --list-line: rgba(255, 243, 220, 0.35); --sub-bg: rgba(0, 0, 0, 0.4); --hl: #B5140F; --hl-ink: #FFFFFF; --seen: #FFDF8C; --dot-line: #FFFDF5;
+  --list-ink: #FFF3DC; --list-soft: #F0D9B5; --list-line: rgba(255, 243, 220, 0.35); --sub-bg: rgba(0, 0, 0, 0.4); --hl: #B5140F; --hl-ink: #FFFFFF;
   --line: #1D2F6F; --line-ink: #FFFFFF; --next: #E9B878; --next-ink: #26130A; --ring: #C4271F;
   --b1: #FFCF4A; --b2: #D3221B; --b3: #FFFDF5; --b4: #E8842A; --cloth: clamp(96px, 20vh, 170px);
 }
@@ -904,7 +894,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif; --ink: #16361F; --focus: #16361F;
   --in-bg: #FFFFFF; --in-ink: #16361F; --in-soft: #5E7A66; --in-line: 3px solid #B9DFC0; --in-r: 18px; --btn-r: 30px;
   --form-bg: #FFFFFF; --form-ink: #16361F; --form-r: 34px; --on-ink: #FFFFFF;
-  --list-ink: #16361F; --list-soft: #3F5C46; --list-line: #CFE6D2; --sub-bg: #E3F4E2; --hl: #FFD83D; --hl-ink: #16361F; --seen: #1F6B31; --dot-line: #FFFFFF;
+  --list-ink: #16361F; --list-soft: #3F5C46; --list-line: #CFE6D2; --sub-bg: #E3F4E2; --hl: #FFD83D; --hl-ink: #16361F;
   --line: #238A3C; --line-ink: #FFFFFF; --next: #FFD83D; --next-ink: #16361F; --ring: #16361F;
   --b1: #2F9E44; --b2: #8FD66E; --b3: #FFD83D; --b4: #FF7A9C; --bit-r: 90% 0 90% 0;
 }
@@ -943,7 +933,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   --font: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", sans-serif; --big: "Dela Gothic One", "Zen Kaku Gothic New", "Noto Sans JP", sans-serif; --ink: #111111; --focus: #111111;
   --in-bg: #FFFFFF; --in-ink: #111111; --in-soft: #666666; --in-line: 4px solid #111111; --in-r: 0; --btn-r: 0;
   --form-ink: #111111; --form-r: 0; --on: #111111; --on-ink: #FFFFFF; --err: #7A0000;
-  --list-ink: #FFFFFF; --list-soft: #D6D6D6; --list-line: #555555; --sub-bg: #333333; --hl: #FFD21F; --hl-ink: #111111; --seen: #111111; --dot-line: #111111;
+  --list-ink: #FFFFFF; --list-soft: #D6D6D6; --list-line: #555555; --sub-bg: #333333; --hl: #FFD21F; --hl-ink: #111111;
   --next: #FFD21F; --next-ink: #111111; --ring: #111111;
   --b1: #6AAEFF; --b2: #FFD21F; --b3: #FF7A29; --b4: #FFFFFF; --bit-r: 0; --head: 88px;
 }
@@ -987,7 +977,6 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="blocks"] .unreported-head .badge { height: auto; min-width: 0; padding: 0; border-radius: 0; background: none; color: #FFD21F; font: 400 72px/1 var(--big); }
 [data-theme="blocks"] :is(.unreported, .chip, .report-status, .report .avatar, .open-box, .open-head, .open-list .today-row) { border-radius: 0; }
 [data-theme="blocks"] .report .avatar { color: #111111; }
-[data-theme="blocks"] .seen-line { padding: 7px 12px; background: #FFFFFF; }
 [data-theme="blocks"] .card-check :focus-visible { outline-color: #FFFFFF; outline-offset: -4px; }
 [data-theme="blocks"] #step-done { max-height: none; justify-content: flex-end; margin-top: calc(var(--head) * -1); padding-top: 330px; gap: 14px; overflow: hidden; background: #19C37D; animation: t-open 0.75s cubic-bezier(0.7, 0, 0.15, 1) backwards; }
 [data-theme="blocks"] .done-note { position: static; margin: auto 24px; }
@@ -1002,7 +991,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   --font: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif; --ink: #06294F; --focus: #FFD45C;
   --in-bg: #FFFFFF; --in-ink: #06294F; --in-soft: #4F6F8C; --in-line: 2.5px solid #8FD3E6; --in-r: 18px; --btn-r: 32px;
   --form-bg: linear-gradient(#FFFFFF, #E2F8FD); --form-ink: #06294F; --form-r: 36px; --on-ink: #FFFFFF;
-  --list-ink: #FFFFFF; --list-soft: #C4EAF5; --list-line: #2C6AA8; --sub-bg: #0C4A8E; --hl: #FFD45C; --hl-ink: #06294F; --seen: #A8F1F7; --dot-line: #06336B;
+  --list-ink: #FFFFFF; --list-soft: #C4EAF5; --list-line: #2C6AA8; --sub-bg: #0C4A8E; --hl: #FFD45C; --hl-ink: #06294F;
   --next: #FFD45C; --next-ink: #06294F; --ring: #06294F;
   --b1: #FFFFFF; --b2: #BDF3FA; --b3: #7FE0E6; --b4: #FFD45C; --bit-r: 50%;
 }
@@ -1031,9 +1020,6 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="sea"] .detail-panel { box-shadow: 0 20px 40px rgba(3, 30, 70, 0.4); animation: t-pop 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
 [data-theme="sea"] .submit-btn { box-shadow: 0 10px 18px rgba(3, 40, 90, 0.3), inset 0 3px 0 rgba(255, 255, 255, 0.35); }
 [data-theme="sea"] .report .avatar { width: 62px; height: 46px; padding-right: 12px; border-radius: 0; clip-path: path("M0 23C8 2 38-4 50 17L62 6V40L50 29C38 50 8 44 0 23Z"); } /* 魚の形 */
-/* 頭文字の丸がない・魚の形で切れるので、未読の点は名前の前に出す */
-:is([data-theme="noren"], [data-theme="sea"]) .report .avatar.unread::after { display: none; }
-:is([data-theme="noren"], [data-theme="sea"]) .report:has(.unread) .report-name::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #FF6A3D; }
 [data-theme="sea"] .done-title { color: #FFFFFF; text-shadow: 0 5px 0 #06336B; }
 [data-theme="sea"] .done-text { padding: 8px 24px; border-radius: 26px; background: #FFFFFF; }
 [data-theme="sea"] .done-art { order: 1; width: min(460px, 100%); height: 250px; }
@@ -1119,7 +1105,7 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
   --font: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", sans-serif; --sign: "Dela Gothic One", "Zen Kaku Gothic New", sans-serif; --ink: #F3ECE0; --focus: #FFE08A; --scheme: dark; --err: #FF9AA9;
   --in-bg: #120F10; --in-ink: #F3ECE0; --in-soft: #A89DA0; --in-line: 1.5px solid #6A5F65; --in-r: 12px; --btn-r: 34px;
   --form-bg: linear-gradient(170deg, #241C22, #120E12); --form-ink: #F3ECE0; --form-r: 16px; --on-ink: #170F12;
-  --list-ink: #F3ECE0; --list-soft: #C9BFC1; --list-line: #3A2F36; --sub-bg: #120F10; --hl: #FF4D6D; --hl-ink: #170F12; --seen: #9FE8C0; --dot-line: #1A1618;
+  --list-ink: #F3ECE0; --list-soft: #C9BFC1; --list-line: #3A2F36; --sub-bg: #120F10; --hl: #FF4D6D; --hl-ink: #170F12;
   --line: #FFB347; --line-ink: #170F12; --next: #FFB347; --next-ink: #170F12; --ring: #170F12;
   --b1: #FF4D6D; --b2: #5FD4E8; --b3: #FFB347; --b4: #6FE3A1; --bit-r: 50%;
 }

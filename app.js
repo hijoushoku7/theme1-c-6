@@ -87,7 +87,7 @@ function catText(c) {
   };
 }
 
-// 報告に「未対応・対応済み」を付ける項目かどうか。店長画面で選んでいなければ、内容を書く項目にだけ付ける
+// 報告に「未対応・対応済み」を付ける項目かどうか。管理者画面で選んでいなければ、内容を書く項目にだけ付ける
 function needsAction(c) {
   return c.action ?? c.detail;
 }
@@ -203,21 +203,12 @@ function renderReports() {
   list.replaceChildren();
   if (state.reports.length === 0) list.append(el('p', 'muted', 'まだ報告はありません'));
   state.reports.forEach((r, index) => {
-    const unread = r.at > seenAt;
-    // 未読から既読に変わる所（一覧は新しい順）に、区切り線を1本だけ入れる
-    if (!unread && (index === 0 || state.reports[index - 1].at > seenAt)) {
-      const d = new Date(seenAt);
-      const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      list.append(el('p', 'seen-line', 'ここから下は店長が見ました（' + dayLabel(dayOf(seenAt)) + ' ' + time + '）'));
-    }
     const day = dayOf(r.at);
     if (index === 0 || dayOf(state.reports[index - 1].at) !== day) list.append(el('h3', 'report-day', dayLabel(day)));
     const row = el('div', 'report');
     row.dataset.at = r.at;
     row.dataset.color = palettes[r.color] ? r.color : 'gray';
-    const avatar = el('div', unread ? 'avatar unread' : 'avatar', r.name.charAt(0));
-    if (unread) avatar.title = '店長がまだ見ていない報告';
-    row.append(avatar);
+    row.append(el('div', 'avatar', r.name.charAt(0)));
     const bubble = el('div', 'bubble');
     const head = el('div', 'bubble-head');
     head.append(el('span', 'report-name', r.name), el('span', 'tag', r.category));
@@ -310,7 +301,7 @@ function readCourse() {
     empty: [$('course-customer'), $('course-from'), $('course-to')].find((x) => !x.value.trim()) // 最初の空欄（時刻は空でもよい）
   };
 }
-// 報告する前に、店長にどう見えるかを出す
+// 報告する前に、管理者にどう見えるかを出す
 function renderCoursePreview() {
   const { customer, change, empty } = readCourse();
   $('course-preview').hidden = !!empty;
@@ -468,11 +459,9 @@ function render() {
   renderToday();
 }
 
-/* ===== 店長画面 ===== */
+/* ===== 管理者画面 ===== */
 
 // --- 暗証番号（本物の鍵ではなく、まちがって設定をさわらないためのもの） ---
-// 店長が最後に店長画面を開いた時刻。これより前の報告は既読とする
-let seenAt = load('horenso-seen', Number.isFinite, () => 0);
 
 const PIN_LENGTH = 4;
 const BOSS_IDLE_MS = 3 * 60 * 1000;
@@ -491,8 +480,6 @@ function lockBoss() {
 }
 function unlockBoss() {
   $('settings').classList.remove('locked');
-  seenAt = Date.now();
-  save('horenso-seen', seenAt);
   render();
   selectTab($('tab-today'));
   $('tab-today').focus();
@@ -551,7 +538,7 @@ function renderToday() {
   renderOpenList($('today-open'), $('tab-today'));
 }
 
-// まだ対応していない報告の一覧（店長画面と、報告画面の確認事項の両方で使う）
+// まだ対応していない報告の一覧（管理者画面と、報告画面の確認事項の両方で使う）
 // 対応がいらない項目は出さない。前の日の分も、対応するまで残す
 function openReports() {
   return state.reports.filter((r) => !r.confirmed && reportNeedsAction(r));
@@ -1491,12 +1478,12 @@ function openTour() {
   const none = categories.find((c) => !c.detail); // 押すだけで終わる項目
   const write = categories.find((c) => c.detail); // 内容を書く項目
   tourSteps = [
-    { title: 'ほうれんそうへようこそ', text: '帰る前に、お店のことをボタンで店長に伝えるアプリです。使い方を30秒で紹介します。' },
+    { title: 'ほうれんそうへようこそ', text: '帰る前に、お店のことをボタンで管理者に伝えるアプリです。使い方を30秒で紹介します。' },
     { at: '#staff-list', title: '① 自分の名前を押す', text: '番号やパスワードはいりません。' },
     { at: '#cats', person: true, title: '② 伝えることを選ぶ', text: none ? '何もない日は「' + none.name + '」を押すだけで終わりです。' : 'いちばん近いものを押してください。' },
     ...(write ? [{ at: '#detail-step', person: true, cat: write, title: '③ 内容を入れて報告する', text: quickPicks[write.id] ? 'よく使う言葉は、ボタンを押すだけで入ります。' : '短い言葉で大丈夫です。' }] : []),
     { at: '.card-check', title: '報告はここに並びます', text: '今日まだ報告していない人も、ここで分かります。' },
-    { at: '#settings-btn', title: '店長はこのボタンから', text: '今日のまとめを見たり、社員や報告の項目を変えたりできます。' }
+    { at: '#settings-btn', title: '管理者はこのボタンから', text: '今日のまとめを見たり、社員や報告の項目を変えたりできます。' }
   ];
   $('tour').showModal();
   showTourStep(0);
