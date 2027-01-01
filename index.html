@@ -80,8 +80,12 @@
           <div id="course-fields" class="course-fields" hidden>
             <div class="course-row course-who">
               <div class="course-field">
-                <label for="course-time">時刻（なくてもOK）</label>
-                <input id="course-time" class="course-input" type="time">
+                <label for="course-hour">時刻（なくてもOK）</label>
+                <div class="course-time">
+                  <select id="course-hour" class="course-input"><option value="">--時</option></select>
+                  <span aria-hidden="true">:</span>
+                  <select id="course-min" class="course-input" aria-label="分"><option value="">--分</option></select>
+                </div>
               </div>
               <div class="course-field">
                 <label for="course-customer">お客様名・テーブル番号</label>

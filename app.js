@@ -273,10 +273,14 @@ function renderUnreported() {
 }
 
 // コース変更の入力欄（時刻・お客様・変更前・変更後）
-const courseInputs = ['course-time', 'course-customer', 'course-from', 'course-to'].map($);
+const courseInputs = ['course-hour', 'course-min', 'course-customer', 'course-from', 'course-to'].map($);
+// 時刻は時と分を選ぶだけ（分は10分きざみ）。枠のどこを押しても一覧が開く
+for (let h = 0; h < 24; h++) $('course-hour').add(new Option(h + '時', String(h).padStart(2, '0')));
+for (let m = 0; m < 60; m += 10) $('course-min').add(new Option(String(m).padStart(2, '0') + '分', String(m).padStart(2, '0')));
 
 function readCourse() {
-  const [time, customer, from, to] = courseInputs.map((x) => x.value.trim());
+  const [hour, min, customer, from, to] = courseInputs.map((x) => x.value.trim());
+  const time = hour && hour + ':' + (min || '00'); // 時だけ選んだら ちょうど
   return {
     customer: time && customer ? time + ' ' + customer : customer, // 例: 18:00 山田様
     change: from && to ? from + '→' + to : '',

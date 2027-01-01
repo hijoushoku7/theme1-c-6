@@ -406,6 +406,8 @@ body:not([data-theme]) #cats .primary:not([data-color="gray"]) { border-color: v
   font-size: 18px; background: #FFFFFF; outline-color: var(--accent);
   width: 100%; min-width: 0;
 }
+.course-time { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; }
+select.course-input { padding: 0 8px; cursor: pointer; }
 .course-row { display: grid; gap: 12px; align-items: end; }
 .course-who { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .course-change { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
