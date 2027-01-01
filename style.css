@@ -1208,15 +1208,22 @@ body:not([data-theme]) :is(.theme-bg, .theme-top) { display: none; }
 [data-theme="sea"] .picked .staff-body { animation: t-jump 0.38s both; }
 
 /* ネオン街：看板。ときどきちらつき、押すと強く光る */
-[data-theme="neon"] .staff-list { grid-template-columns: repeat(auto-fill, 200px); justify-content: start; gap: 14px; }
+[data-theme="neon"] .staff-art { display: none; }
+[data-theme="neon"] .staff { border: 0; border-radius: 14px; }
+[data-theme="neon"] .staff-list { flex: 1; grid-auto-rows: minmax(110px, 1fr); gap: 16px; } /* 画面いっぱいに広げる。列数は人数で変える（1人:1列 / 〜6人:2列 / 7人〜:3列） */
+[data-theme="neon"] .staff-list:has(> :nth-child(7)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-theme="neon"] .staff-list:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 560px) { [data-theme="neon"] .staff-list { grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: 96px; } }
 [data-theme="neon"] :is(.greeting, .big-label) { font-size: clamp(26px, 2.6vw, 34px); }
 [data-theme="neon"] .cat-title { font-size: 36px; }
 [data-theme="neon"] .card-check h2 { font-size: 30px; }
 [data-theme="neon"] .staff::after { display: none; }
-[data-theme="neon"] .staff-body { height: 110px; justify-content: center; animation: t-buzz 6s calc(var(--i) * -1.7s) linear infinite; }
-[data-theme="neon"] .staff-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 10px var(--c)); transition: filter 0.3s; }
-[data-theme="neon"] .staff:hover .staff-art { filter: drop-shadow(0 0 20px var(--c)); }
-[data-theme="neon"] .staff-name { position: relative; font-family: var(--sign); font-weight: 400; color: #FFFFFF; font-size: clamp(24px, calc(160px / var(--len)), 44px); text-shadow: 0 0 8px var(--c); }
+[data-theme="neon"] .staff-body { position: relative; height: 100%; justify-content: center; animation: t-buzz 6s calc(var(--i) * -1.7s) linear infinite; }
+/* 看板の絵(.staff-art)は伸ばすとゆがむので使わず、枠は .staff-body の線で描く */
+[data-theme="neon"] .staff-body { border: 5px solid var(--c); border-radius: 14px; background: #1A1618; box-shadow: 0 0 10px var(--c), inset 0 0 12px -2px var(--c); transition: box-shadow 0.3s; }
+[data-theme="neon"] .staff-body::before { content: ""; position: absolute; inset: 9px; border: 1.6px solid rgba(255, 255, 255, 0.7); border-radius: 8px; }
+[data-theme="neon"] .staff:hover .staff-body { box-shadow: 0 0 22px var(--c), inset 0 0 18px -2px var(--c); }
+[data-theme="neon"] .staff-name { position: relative; font-family: var(--sign); font-weight: 400; color: #FFFFFF; font-size: clamp(28px, calc(300px / var(--len)), 64px); text-shadow: 0 0 8px var(--c); }
 [data-theme="neon"] .picked .staff-body { animation: t-flash 0.38s both; }
 
 /* 4人以下なら、空いた所を使って絵を大きくする */
