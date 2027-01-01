@@ -22,7 +22,7 @@ body {
 h1, h2, h3, p { margin: 0; }
 button { font-family: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 input { font-family: inherit; }
-input::placeholder { color: #C3CABE; }
+input::placeholder { color: #7A8577; }
 
 .muted { font-size: 15px; color: #586257; }
 .small { font-size: 13px; }
@@ -226,6 +226,9 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .card-report { padding: 24px 32px 32px; gap: 20px; }
 
 /* 未報告（見出しと名前をいつも出しておく） */
+.step-choose > .row-between { flex-wrap: wrap; gap: 6px 12px; }
+.card-check .row-between > h2 { order: -1; } /* 見出しを左、未報告の数を右に */
+.reports > .muted { margin: auto; font-size: 18px; } /* 空のときは真ん中に */
 .unreported-head {
   height: 40px; padding: 0 6px 0 16px; border-radius: 999px; background: #C2571A; color: #FFFFFF;
   font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px;
@@ -356,6 +359,9 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   display: flex; align-items: center; justify-content: center;
 }
 .staff-name { max-width: 100%; overflow-wrap: anywhere; }
+/* 標準：頭文字の丸は名前の繰り返しなので出さず、名前を大きくして色の線を引く */
+body:not([data-theme]) .staff-initial { display: none; }
+body:not([data-theme]) .staff-name { padding-bottom: 6px; border-bottom: 6px solid var(--accent); font-size: 30px; font-weight: 700; }
 .staff.picked .staff-body { animation: staff-bounce 0.38s both; }
 .staff-list.picking .staff:not(.picked) { opacity: 0.35; transition: opacity 0.15s; }
 @keyframes staff-in { from { opacity: 0; transform: scale(0.6); } }
